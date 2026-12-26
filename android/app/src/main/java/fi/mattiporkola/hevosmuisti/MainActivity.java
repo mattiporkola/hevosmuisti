@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         // Pelin aikana takaisin-nappi avaa valikon, valikosta poistutaan sovelluksesta
-        web.evaluateJavascript("(function(){var o=document.getElementById('overlay');if(o&&o.style.display==='none'){menu();return 'menu'}return 'exit'})()",
+        web.evaluateJavascript("(function(){try{return goBack()}catch(e){return 'exit'}})()",
             v -> { if (v != null && v.contains("exit")) finish(); });
     }
 }
