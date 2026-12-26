@@ -1,0 +1,45 @@
+name: Android APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: apk
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Kopioi peli sovellukseen
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp index.html android/app/src/main/assets/
+          cp -r img android/app/src/main/assets/
+      - name: Allekirjoitusavain (luodaan vain ensimmäisellä kerralla)
+        run: |
+          if [ ! -f android/app/release.keystore ]; then
+            keytool -genkeypair -v -keystore android/app/release.keystore -alias hevosmuisti -keyalg RSA -keysize 2048 -validity 10000 -storepass hevosmuisti -keypass hevosmuisti -dname "CN=Hevosmuisti, O=Porkola, C=FI"
+            echo "NEW_KEY=1" >> $GITHUB_ENV
+          fi
+      - name: Rakenna APK
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: cd android && gradle assembleRelease --no-daemon
+      - run: cp android/app/build/outputs/apk/release/app-release.apk hevosmuisti.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hevosmuisti-apk
+          path: hevosmuisti.apk
+      - if: env.NEW_KEY == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: keystore
+          path: android/app/release.keystore
