@@ -102,6 +102,46 @@ h1{margin:0;font-size:clamp(18px,5vw,28px);color:#6a3fc2;text-shadow:0 2px 0 #ff
 .conf{position:fixed;top:-20px;width:10px;height:14px;z-index:20;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 #menuBtn{border:0;background:#fff;border-radius:999px;width:40px;height:40px;font-size:20px;box-shadow:0 2px 6px #0002;cursor:pointer;flex:none}
+
+.hub h3{grid-column:1/-1;margin:6px 0 0;text-align:left;font-size:15px;color:#6a3fc2}
+.tack{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center}
+.tackhorse{position:relative;width:min(60vw,30vh);aspect-ratio:1;border-radius:20px;overflow:hidden;border:5px solid #fff;box-shadow:0 4px 12px #0003}
+.tackhorse img{width:100%;height:100%;object-fit:cover}
+.tdone{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;min-height:40px;margin:6px 0}
+.tdone span{background:#fff;border-radius:10px;padding:2px 6px;font-size:22px;box-shadow:0 2px 4px #0002}
+.tdone svg,.shelf svg{width:1.2em;height:1.2em;vertical-align:middle}
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.shelf .act .e{font-size:34px;height:40px;display:flex;align-items:center;justify-content:center}
+.shelf .act.used{opacity:.35}
+.shelf .act.hint{animation:glow 1s infinite;border-color:#ffd23f}
+.pz{display:grid;gap:2px;width:min(92vw,58vh);aspect-ratio:1;background:#fff;border:5px solid #fff;border-radius:14px;box-shadow:0 4px 12px #0003;touch-action:manipulation}
+.pc{background-repeat:no-repeat;border-radius:4px;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.pc.sel{transform:scale(.9);box-shadow:0 0 0 4px #ff4f9a}
+.pc.ok{cursor:default}
+.pz.win .pc{border-radius:0}
+.hsvg{width:min(96vw,620px);height:auto;display:block}
+.hs{cursor:pointer}
+.hs circle{fill:#ff4f9a;stroke:#fff;stroke-width:3;transition:r .2s}
+.hs.seen circle{fill:#7b4fd6}
+.hs.ok circle{fill:#3cb043}
+.hs.bad circle{fill:#e53935}
+.partinfo{background:#fff;border-radius:16px;padding:10px 14px;min-height:76px;width:100%;max-width:520px;box-shadow:0 2px 6px #0002;text-align:center;font-size:16px}
+.partinfo b{font-size:22px;color:#6a3fc2;display:block}
+.gstage{width:100%;max-width:620px;border-radius:18px;overflow:hidden;background:linear-gradient(#bfe6ff 0 70%,#8fd27e 70%);box-shadow:0 4px 12px #0003;position:relative}
+.ground{position:absolute;left:0;right:0;bottom:6%;height:6px;background:repeating-linear-gradient(90deg,#5a9e4a 0 30px,transparent 30px 60px)}
+.gait-walk .ground{animation:scroll 1.6s linear infinite}.gait-trot .ground{animation:scroll .8s linear infinite}.gait-canter .ground{animation:scroll .45s linear infinite}
+@keyframes scroll{to{background-position:-60px 0}}
+.leg{transform-box:view-box}
+.gait-walk .leg,.gait-trot .leg,.gait-canter .leg{animation:swing var(--d) linear infinite}
+@keyframes swing{0%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}100%{transform:rotate(-16deg)}}
+.gait-walk .bodyg{animation:bob .6s ease-in-out infinite}.gait-trot .bodyg{animation:bob .35s ease-in-out infinite}.gait-canter .bodyg{animation:rock .6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes rock{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg) translateY(-8px)}}
+.bodyg{transform-box:view-box;transform-origin:210px 200px}
+.beats{display:flex;gap:10px;justify-content:center;margin:8px 0;min-height:34px}
+.beat{width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 4px #0002;transition:background .08s,transform .08s}
+.beat.on{background:#ff4f9a;transform:scale(1.25)}
+.gbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:520px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -184,16 +224,23 @@ function pause(){if(st&&st.timer){clearInterval(st.timer);st.timer=null;}}
 
 // ================= PÄÄVALIKKO =================
 function menu(){
- pause();
+ pause();if(gt)leave();
  const memNext=Math.min(save.unlocked,LEVELS.length), nNext=Math.min(save.nUnlocked,NLEVELS.length);
  const demo=shuffle(ownedHorses().slice()).slice(0,5).map(img).join('');
  const t=(id,bg,e,n,s)=>'<button class="tile" id="'+id+'" style="background:'+bg+'"><span class="e">'+e+'</span>'+n+'<small>'+s+'</small></button>';
  showOverlay('<h2>Hevosmuisti</h2><div class="mini">'+demo+'</div><div class="pill" style="display:inline-block">🥕 '+save.carrots+' porkkanaa</div>'+
   '<div class="hub">'+
+   '<h3>🎮 Pelit</h3>'+
    t('m1','linear-gradient(#a57cf0,#7b4fd6)','🃏','Muistipeli','Taso '+memNext+'/'+LEVELS.length)+
    t('m2','linear-gradient(#ff9ccb,#ff4f9a)','🔤','Nimi & kuva','Taso '+nNext+'/'+NLEVELS.length)+
+   t('m7','linear-gradient(#f59ad6,#c04fd6)','🧩','Palapeli','Omat hevoset')+
    t('m3','linear-gradient(#7cc8ff,#2f8ae0)','❓','Kuka hevonen?',save.quizBest?'Ennätys '+save.quizBest+'/10':'Tunnista hevoset')+
+   '<h3>📚 Opi</h3>'+
    t('m4','linear-gradient(#ffc36b,#f08a00)','🧠','Tietovisa',save.factBest?'Ennätys '+save.factBest+'/10':'Hevostietoa')+
+   t('m8','linear-gradient(#ffb199,#e8613c)','🔍','Hevosen osat','Säkä, kavio…')+
+   t('m9','linear-gradient(#9fe0d8,#2aa198)','🐎','Askellajit','Käynti, ravi, laukka')+
+   t('m10','linear-gradient(#c7b28f,#8a6a3a)','🏇','Varusta hevonen','Satula ja suitset')+
+   '<h3>🏠 Tallilla</h3>'+
    t('m5','linear-gradient(#8fdc7e,#3c9e3c)','🪮','Hoitotalli','Ruoki ja harjaa')+
    t('m6','linear-gradient(#d9b07a,#a8763a)','🐴','Talli',owned()+'/'+HORSES.length+' hevosta')+
   '</div>'+
@@ -201,7 +248,7 @@ function menu(){
   (st&&st.found<st.pairs&&$('board').style.display!=='none'?'<div class="row"><button class="opt" id="cont">▶ Jatka peliä</button></div>':''),'hub');
  $('m1').onclick=()=>levelMenu('mem');$('m2').onclick=()=>levelMenu('name');
  $('m3').onclick=()=>startQuiz('who');$('m4').onclick=()=>startQuiz('fact');
- $('m5').onclick=careSelect;$('m6').onclick=stable;$('duo').onclick=duoMenu;
+ $('m5').onclick=careSelect;$('m7').onclick=()=>puzzleMenu();$('m8').onclick=partsMenu;$('m9').onclick=gaitsMenu;$('m10').onclick=tackMenu;$('m6').onclick=stable;$('duo').onclick=duoMenu;
  $('snd').onclick=()=>{soundOn=!soundOn;persist();menu()};
  if($('cont'))$('cont').onclick=resume;
 }
@@ -450,6 +497,210 @@ function stable(){
   $('back').onclick=stable;$('care').onclick=()=>{hideOverlay();careHorse(h);};});
  $('back').onclick=menu;
 }
+
+// ================= VARUSTA HEVONEN =================
+const SVG_SATULA='<svg viewBox="0 0 40 40"><path d="M5 17 Q10 9 20 13 Q30 9 35 17 L33 24 Q20 19 7 24 Z" fill="#8b4a1e" stroke="#3a2a5c" stroke-width="1.6"/><path d="M17 23 L16 33 M23 23 L24 33" stroke="#666" stroke-width="2"/><rect x="12" y="32" width="8" height="4" rx="1" fill="#aaa"/><rect x="20" y="32" width="8" height="4" rx="1" fill="#aaa"/></svg>';
+const SVG_SUITSET='<svg viewBox="0 0 40 40"><path d="M11 4 L11 29 M29 4 L29 29 M11 12 L29 12 M11 4 Q20 0 29 4" fill="none" stroke="#5a2d10" stroke-width="3" stroke-linecap="round"/><path d="M11 29 Q20 33 29 29" stroke="#aaa" stroke-width="2.5" fill="none"/><circle cx="11" cy="30" r="3.5" fill="none" stroke="#999" stroke-width="2.2"/><circle cx="29" cy="30" r="3.5" fill="none" stroke="#999" stroke-width="2.2"/></svg>';
+const ITEMS={harja:{e:'🪮',n:'Harja'},kavio:{e:'🪝',n:'Kaviokoukku'},huopa:{e:'🟦',n:'Satulahuopa'},satula:{e:SVG_SATULA,n:'Satula'},vyo:{e:'➰',n:'Satulavyö'},suitset:{e:SVG_SUITSET,n:'Suitset'},kypara:{e:'⛑️',n:'Kypärä'},loimi:{e:'🧥',n:'Loimi'},porkkana:{e:'🥕',n:'Porkkana'}};
+const TACK={
+ on:{t:'Varusta hevonen ratsastukseen',q:'Mitä tehdään seuraavaksi?',end:'Valmista! Nyt ratsastamaan! 🏇',shelf:['harja','kavio','huopa','satula','vyo','suitset','kypara','loimi','porkkana'],
+  steps:[['harja','Ensin harjataan lika pois, ettei satula hankaa.'],['kavio','Puhdistetaan kaviot kivistä ja kurasta.'],['huopa','Satulahuopa selkään säkään taakse.'],['satula','Satula nostetaan huovan päälle.'],['vyo','Satulavyö kiinni mahan alta. Kiristä varovasti!'],['suitset','Suitset päähän: kuolain suuhun ja niskahihna korvien taakse.'],['kypara','Ratsastajalle kypärä päähän. Aina!']],
+  wrong:{loimi:'Loimi otetaan pois ennen harjausta, ei ratsastukseen!',porkkana:'Porkkana annetaan vasta ratsastuksen jälkeen kiitokseksi 🥕'}},
+ off:{t:'Ratsastuksen jälkeen',q:'Mitä tehdään seuraavaksi?',end:'Hevonen on hoidettu! Kiitos 💖',shelf:['harja','kavio','satula','vyo','suitset','loimi','porkkana','kypara','huopa'],
+  steps:[['suitset','Suitset pois ja riimu päähän.'],['vyo','Satulavyö auki.'],['satula','Satula pois selästä.'],['huopa','Satulahuopa pois.'],['harja','Harjataan hikiset kohdat.'],['kavio','Puhdistetaan kaviot taas.'],['loimi','Loimi päälle, jos on kylmä.'],['porkkana','Kiitos-porkkana hevoselle! 🥕']],
+  wrong:{kypara:'Kypärä otetaan pois vasta kun hevonen on hoidettu.'}}
+};
+let tk=null;
+function tackMenu(){
+ showOverlay('<h2>🐴 Varusta hevonen</h2><p>Laita varusteet oikeassa järjestyksessä, ihan kuin oikeasti tallilla!</p><div class="opts" style="flex-direction:column;align-items:stretch">'+
+  '<button class="opt" id="ton">🏇 Ennen ratsastusta<small>Harjaus, satula ja suitset</small></button><button class="opt" id="toff">🛁 Ratsastuksen jälkeen<small>Varusteet pois ja hoito</small></button></div><div class="row"><button class="opt" id="back">◀ Takaisin</button></div>','sub');
+ $('ton').onclick=()=>startTack('on');$('toff').onclick=()=>startTack('off');$('back').onclick=menu;
+}
+function startTack(kind){
+ leave();st=null;hideOverlay();showView('screen');
+ const T=TACK[kind];const h=save.fav?HORSES.find(x=>x.id===save.fav):rnd(ownedHorses());
+ tk={kind,T,h,i:0,miss:0,wrongNow:0};cleanup=()=>{tk=null};
+ setHead('Varusta '+h.n,carrotPill());
+ $('screen').innerHTML='<div class="tack"><div class="tackhorse">'+img(h)+'</div><div class="tdone" id="tdone"></div><div class="qtxt" id="tq" style="margin:4px 0">'+T.q+'</div><div class="expl" id="texp" style="min-height:2.4em;margin:2px 0 8px">'+T.t+'</div><div class="shelf">'+
+  shuffle(T.shelf.slice()).map(id=>'<button class="act" data-t="'+id+'"><span class="e">'+ITEMS[id].e+'</span>'+ITEMS[id].n+'</button>').join('')+'</div></div>';
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>tackPick(b.dataset.t,b));
+}
+function tackPick(id,btn){
+ if(!tk||tk.i>=tk.T.steps.length)return;const [need,txt]=tk.T.steps[tk.i];
+ if(id===need){
+  tk.i++;tk.wrongNow=0;sMatch();document.querySelectorAll('.act.hint').forEach(b=>b.classList.remove('hint'));
+  if(!tk.T.steps.slice(tk.i).some(x=>x[0]===id))btn.classList.add('used');
+  $('tdone').insertAdjacentHTML('beforeend','<span>'+ITEMS[id].e+'</span>');$('texp').textContent='✅ '+txt;
+  if(tk.i>=tk.T.steps.length){const gain=tk.miss===0?4:2;save.carrots+=gain;persist();setHead('Varusta '+tk.h.n,carrotPill());
+   setTimeout(()=>{if(!tk)return;sWin();confetti();showOverlay('<h2>'+tk.T.end+'</h2><div class="prize">'+img(tk.h)+'</div><p>'+(tk.miss===0?'Täydellinen, ei yhtään virhettä! ⭐⭐⭐':'Virheitä: '+tk.miss)+'<br>+'+gain+' 🥕</p><button class="big" id="again">Uudestaan</button><div class="row"><button class="opt" id="other">'+(tk.kind==='on'?'🛁 Ratsastuksen jälkeen':'🏇 Ennen ratsastusta')+'</button><button class="opt" id="tomenu">🏠 Valikko</button></div>','end');
+    const k=tk.kind;$('again').onclick=()=>startTack(k);$('other').onclick=()=>startTack(k==='on'?'off':'on');$('tomenu').onclick=home;},700);}
+ }else{
+  tk.miss++;tk.wrongNow++;sNope();btn.classList.add('nope');
+  const w=(tk.T.wrong&&tk.T.wrong[id])||(tk.T.steps.slice(0,tk.i).some(x=>x[0]===id)&&!tk.T.steps.slice(tk.i).some(x=>x[0]===id)?'Tämä on jo tehty!':'Ei vielä! Mitä pitää tehdä ennen sitä?');
+  $('texp').textContent='🤔 '+w;
+  if(tk.wrongNow>=2){const hb=document.querySelector('[data-t="'+need+'"]');if(hb)hb.classList.add('hint');}
+  setTimeout(()=>btn.classList.remove('nope'),400);
+ }
+}
+
+// ================= PALAPELI =================
+let pz=null;
+function puzzleMenu(sel){
+ const hs=ownedHorses();sel=sel||{h:save.fav||hs[0].id,n:3};
+ showOverlay('<h2>🧩 Palapeli</h2><p>Valitse hevonen ja koko. Napauta kahta palaa, niin ne vaihtavat paikkaa!</p><div class="opts" style="margin-bottom:10px">'+[3,4,5].map(n=>'<button class="opt'+(sel.n===n?' sel':'')+'" data-n="'+n+'">'+(n*n)+' palaa<small>'+['Helppo','Keskitaso','Vaikea'][n-3]+'</small></button>').join('')+'</div>'+
+  '<div class="stable">'+hs.map(h=>'<button class="stall" data-h="'+h.id+'"'+(sel.h===h.id?' style="border-color:#ff4f9a;background:#ffe3f0"':'')+'>'+img(h)+'<b>'+h.n+'</b></button>').join('')+'</div>'+
+  '<button class="big" id="go">Aloita! 🧩</button><div class="row"><button class="opt" id="back">◀ Takaisin</button></div>','sub');
+ const sc=$('overlay').firstChild.scrollTop;
+ document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{puzzleMenu({h:sel.h,n:+b.dataset.n})});
+ document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const t=$('overlay').firstChild.scrollTop;puzzleMenu({h:b.dataset.h,n:sel.n});$('overlay').firstChild.scrollTop=t;});
+ $('go').onclick=()=>startPuzzle(HORSES.find(x=>x.id===sel.h),sel.n);$('back').onclick=menu;
+}
+function startPuzzle(h,n){
+ leave();st=null;hideOverlay();showView('screen');setHead('Palapeli: '+h.n,'<span class="pill" id="pzm">👆 0</span>');
+ const im=new Image();im.src='img/'+h.id+'.jpg';
+ pz={h,n,order:[],sel:null,moves:0,done:false};const me=pz;cleanup=()=>{pz=null};
+ $('screen').innerHTML='<div class="pz" id="pzb" style="grid-template-columns:repeat('+n+',1fr)"></div><div class="row"><button class="opt" id="peek">👀 Kurkista</button><button class="opt" id="newp">🔁 Uusi</button></div>';
+ im.onload=()=>{if(pz!==me)return;
+  let ord;do{ord=shuffle([...Array(n*n).keys()])}while(ord.every((v,i)=>v===i)||ord.filter((v,i)=>v===i).length>n);
+  pz.order=ord;pz.im=im;drawPuzzle();};
+ $('peek').onclick=()=>{if(!pz)return;showOverlay(img(h).replace('<img','<img style="width:100%;border-radius:14px"')+'<button class="big" id="ok">Jatka</button>','x');$('ok').onclick=hideOverlay;};
+ $('newp').onclick=()=>puzzleMenu({h:h.id,n});
+}
+function drawPuzzle(){
+ const b=$('pzb');const B=b.clientWidth-10-2*(pz.n-1)/1;const n=pz.n,cell=(b.clientWidth-10-2*(n-1))/n;const size=cell*n;
+ const w=pz.im.naturalWidth,hh=pz.im.naturalHeight,scale=Math.max(size/w,size/hh),bw=w*scale,bh=hh*scale;
+ const pos=(pz.h.pos||'50% 20%').split(' ').map(x=>parseFloat(x)/100);const ox=(bw-size)*pos[0],oy=(bh-size)*pos[1];
+ b.innerHTML=pz.order.map((v,i)=>{const r=Math.floor(v/n),c=v%n;return '<div class="pc'+(v===i?' ok':'')+(pz.sel===i?' sel':'')+'" data-i="'+i+'" style="background-image:url(img/'+pz.h.id+'.jpg);background-size:'+bw+'px '+bh+'px;background-position:'+(-(ox+c*cell))+'px '+(-(oy+r*cell))+'px"></div>'}).join('');
+ b.querySelectorAll('.pc').forEach(e=>e.onclick=()=>pzTap(+e.dataset.i));
+}
+function pzTap(i){
+ if(!pz||pz.done||pz.order[i]===i)return;
+ if(pz.sel===null){pz.sel=i;sFlip();drawPuzzle();return;}
+ if(pz.sel===i){pz.sel=null;drawPuzzle();return;}
+ const a=pz.sel;[pz.order[a],pz.order[i]]=[pz.order[i],pz.order[a]];pz.sel=null;pz.moves++;$('pzm').textContent='👆 '+pz.moves;
+ (pz.order[a]===a||pz.order[i]===i)?sMatch():tone(440,.06,'triangle');
+ drawPuzzle();
+ if(pz.order.every((v,k)=>v===k)){pz.done=true;$('pzb').classList.add('win');const gain=pz.n;save.carrots+=gain;persist();
+  setTimeout(()=>{if(!pz)return;sWin();confetti();showOverlay('<h2>Palapeli valmis! 🧩</h2><div class="prize">'+img(pz.h)+'</div><p><b>'+pz.h.n+'</b><br>'+pz.moves+' siirtoa · +'+gain+' 🥕</p><button class="big" id="again">Uusi palapeli</button><div class="row"><button class="opt" id="tomenu">🏠 Valikko</button></div>','end');
+   const k={h:pz.h.id,n:pz.n};$('again').onclick=()=>puzzleMenu(k);$('tomenu').onclick=home;},600);}
+}
+
+// ================= HEVOSEN PIIRROS =================
+function horseBody(){
+ const coat='#c0703a',dark='#9a5428',mane='#5a2d10';
+ const leg=(cls,x,col)=>'<g class="leg '+cls+'" style="transform-origin:'+(x+8)+'px 158px"><path d="M'+x+' 150 L'+(x+17)+' 150 L'+(x+14)+' 250 L'+(x+3)+' 250 Z" fill="'+col+'" stroke="#3a2a5c" stroke-width="2" stroke-linejoin="round"/><path d="M'+(x+1)+' 248 L'+(x+16)+' 248 L'+(x+18)+' 262 L'+(x-1)+' 262 Z" fill="#3a2a5c"/></g>';
+ return '<svg class="hsvg" viewBox="40 12 305 262">'+
+  '<g class="bodyg">'+
+  '<path d="M296 122 Q338 140 326 236 Q316 238 310 226 Q314 170 290 140 Z" fill="'+mane+'" stroke="#3a2a5c" stroke-width="2"/>'+
+  leg('lf2',152,dark)+leg('lh2',286,dark)+
+  '<ellipse cx="210" cy="145" rx="98" ry="46" fill="'+coat+'" stroke="#3a2a5c" stroke-width="2.5"/>'+
+  '<path d="M108 46 Q138 62 160 106 L126 156 Q108 120 86 90 Z" fill="'+coat+'" stroke="#3a2a5c" stroke-width="2.5" stroke-linejoin="round"/>'+
+  '<path d="M100 40 L124 52 L90 108 Q82 119 68 115 L59 108 Q54 99 63 91 Z" fill="'+coat+'" stroke="#3a2a5c" stroke-width="2.5" stroke-linejoin="round"/>'+
+  '<path d="M101 42 L105 22 L113 45 Z" fill="'+coat+'" stroke="#3a2a5c" stroke-width="2" stroke-linejoin="round"/>'+
+  '<path d="M107 43 Q140 58 162 104 L152 108 Q132 70 104 52 Z" fill="'+mane+'" stroke="#3a2a5c" stroke-width="1.5"/>'+
+  '<path d="M102 44 Q92 50 96 62 Q100 54 106 50 Z" fill="'+mane+'"/>'+
+  '<circle cx="97" cy="66" r="4.5" fill="#1a1020"/><circle cx="95.5" cy="64.5" r="1.4" fill="#fff"/>'+
+  '<ellipse cx="64" cy="104" rx="3" ry="2" fill="#3a2a5c"/>'+
+  leg('lf',132,coat)+leg('lh',266,coat)+
+  '</g></svg>';
+}
+
+// ================= HEVOSEN OSAT =================
+const PARTS=[
+ {n:'Korva',x:107,y:27,d:'Hevonen kääntää korviaan äänen suuntaan. Luimussa olevat korvat tarkoittavat, että hevonen on vihainen.'},
+ {n:'Otsatukka',x:104,y:48,d:'Harjan osa, joka roikkuu otsalla silmien välissä.'},
+ {n:'Silmä',x:93,y:69,d:'Silmät ovat pään sivuilla, joten hevonen näkee melkein kaikkialle ympärilleen.'},
+ {n:'Turpa',x:64,y:108,d:'Pehmeä ja viiksikarvainen. Hevonen tunnustelee turvallaan ruokaa.'},
+ {n:'Harja',x:132,y:72,d:'Pitkät jouhet kaulan päällä.'},
+ {n:'Kaula',x:118,y:104,d:'Pitkä ja vahva. Hevonen pitää kaulallaan tasapainoa.'},
+ {n:'Säkä',x:162,y:104,d:'Selän alussa kaulan takana. Hevosen korkeus mitataan säästä, siksi puhutaan säkäkorkeudesta!'},
+ {n:'Selkä',x:210,y:103,d:'Selkään laitetaan satulahuopa ja satula.'},
+ {n:'Lautanen',x:282,y:114,d:'Takapää, jossa ovat hevosen vahvimmat lihakset.'},
+ {n:'Häntä',x:322,y:196,d:'Hännällä hevonen hätistää kärpäsiä. Hännän pitkiä karvoja sanotaan jouhiksi.'},
+ {n:'Rinta',x:124,y:150,d:'Leveä rinta hevosen edessä etujalkojen välissä.'},
+ {n:'Maha',x:212,y:184,d:'Satulavyö kiristetään mahan alta.'},
+ {n:'Polvi',x:141,y:206,d:'Etujalan nivel. Se taipuu eteenpäin.'},
+ {n:'Kinner',x:274,y:200,d:'Takajalan nivel, joka näyttää taaksepäin taipuvalta polvelta.'},
+ {n:'Kavio',x:140,y:256,d:'Kasvaa kuin kynsi. Kengittäjä vuolee kaviot ja laittaa kengät.'}
+];
+let pt=null;
+function partsMenu(){
+ showOverlay('<h2>🔍 Hevosen osat</h2><p>Opettele hevosen osien nimet ja testaa sitten, muistatko ne!</p><div class="opts" style="flex-direction:column;align-items:stretch"><button class="opt" id="learn">📖 Opettele<small>Napauta pisteitä</small></button><button class="opt" id="test">🎯 Testaa<small>Missä on säkä?</small></button></div><div class="row"><button class="opt" id="back">◀ Takaisin</button></div>','sub');
+ $('learn').onclick=()=>startParts('learn');$('test').onclick=()=>startParts('test');$('back').onclick=menu;
+}
+function startParts(mode){
+ leave();st=null;hideOverlay();showView('screen');
+ const qs=shuffle(PARTS.map((x,i)=>i)).slice(0,10);
+ pt={mode,qs,i:0,score:0,seen:new Set(),lock:false};cleanup=()=>{pt=null};
+ const dots=PARTS.map((x,i)=>'<g class="hs" data-p="'+i+'"><circle cx="'+x.x+'" cy="'+x.y+'" r="11" fill="transparent" stroke="none" style="fill:transparent;stroke:none"/><circle cx="'+x.x+'" cy="'+x.y+'" r="8"/></g>').join('');
+ $('screen').innerHTML=horseBody().replace('</svg>',dots+'</svg>')+'<div class="partinfo" id="pinfo"></div>';
+ document.querySelectorAll('.hs').forEach(g=>g.onclick=()=>partTap(+g.dataset.p,g));
+ partRender();
+}
+function partRender(){
+ if(pt.mode==='learn'){setHead('Hevosen osat','<span class="pill">📖 '+pt.seen.size+'/'+PARTS.length+'</span>');if(!pt.seen.size)$('pinfo').innerHTML='<b>Napauta pistettä!</b>Opi, mikä hevosen osa missäkin on.';}
+ else{setHead('Missä on…?','<span class="pill">✅ '+pt.score+'</span><span class="pill">'+(pt.i+1)+'/10</span>');$('pinfo').innerHTML='<b>Missä on '+PARTS[pt.qs[pt.i]].n.toLowerCase()+'?</b>Napauta oikeaa pistettä.';}
+}
+function partTap(i,g){
+ if(!pt)return;
+ if(pt.mode==='learn'){pt.seen.add(i);g.classList.add('seen');tone(600+i*20,.1);$('pinfo').innerHTML='<b>'+PARTS[i].n+'</b>'+PARTS[i].d;
+  if(pt.seen.size===PARTS.length&&!pt.done){pt.done=true;save.carrots+=3;persist();sWin();toast('Opit kaikki osat! +3 🥕');}partRender();if(pt.seen.size)$('pinfo').innerHTML='<b>'+PARTS[i].n+'</b>'+PARTS[i].d;return;}
+ if(pt.lock)return;pt.lock=true;const want=pt.qs[pt.i];const ok=i===want;
+ const right=document.querySelector('.hs[data-p="'+want+'"]');right.classList.add('ok');
+ if(ok){pt.score++;sMatch();$('pinfo').innerHTML='<b>✅ Oikein: '+PARTS[want].n+'!</b>'+PARTS[want].d;}
+ else{g.classList.add('bad');sNope();$('pinfo').innerHTML='<b>❌ Tuo on '+PARTS[i].n.toLowerCase()+'</b>Vihreä piste on '+PARTS[want].n.toLowerCase()+'.';}
+ const me=pt;setTimeout(()=>{if(pt!==me)return;document.querySelectorAll('.hs').forEach(e=>e.classList.remove('ok','bad'));pt.lock=false;pt.i++;
+  if(pt.i<10)partRender();else{const s=pt.score,stars=s>=9?3:s>=7?2:s>=4?1:0,gain=Math.ceil(s/2);save.carrots+=gain;persist();if(stars>=2){sWin();confetti();}
+   showOverlay('<h2>'+(stars===3?'Mahtavaa! 🎉':stars===2?'Hienoa! 😊':'Hyvä yritys! 💪')+'</h2><div class="stars">'+starStr(stars)+'</div><p><b>'+s+' / 10</b> oikein<br>+'+gain+' 🥕</p><button class="big" id="again">Uudestaan</button><div class="row"><button class="opt" id="learn">📖 Opettele</button><button class="opt" id="tomenu">🏠 Valikko</button></div>','end');
+   $('again').onclick=()=>startParts('test');$('learn').onclick=()=>startParts('learn');$('tomenu').onclick=home;}},ok?1500:2300);
+}
+
+// ================= ASKELLAJIT =================
+const GAITS={
+ walk:{n:'Käynti',e:'🚶',d:1.3,beats:[0,.25,.5,.75],ph:{lh:0,lf:.25,lh2:.5,lf2:.75},t:'Hitain askellaji. Neljä tahtia: klop – klop – klop – klop. Jokainen jalka astuu vuorollaan.'},
+ trot:{n:'Ravi',e:'🏃',d:.72,beats:[0,.5],ph:{lf:0,lh2:0,lf2:.5,lh:.5},t:'Kaksi tahtia: klip – klop. Vinottaiset jalat liikkuvat yhtä aikaa. Ratsastaja kevyttää ravissa.'},
+ canter:{n:'Laukka',e:'💨',d:.6,beats:[0,.22,.44],ph:{lh:0,lh2:.22,lf:.22,lf2:.44},t:'Nopein ratsastuksen askellaji. Kolme tahtia ja tauko: ta – da – dam … ta – da – dam.'}
+};
+let gt=null;
+function hoof(){tone(150,.06,'square',.09);setTimeout(()=>tone(90,.05,'triangle',.08),12);}
+function setGait(g){
+ if(!gt)return;clearInterval(gt.iv);gt.to.forEach(clearTimeout);gt.to=[];
+ const st2=$('gstage');st2.className='gstage'+(g?' gait-'+g:'');
+ const beats=$('beats');
+ if(!g){beats.innerHTML='';return;}
+ const G=GAITS[g];beats.innerHTML=G.beats.map(()=>'<div class="beat"></div>').join('');
+ st2.querySelectorAll('.leg').forEach(l=>{const k=[...l.classList].find(c=>c!=='leg');l.style.setProperty('--d',G.d+'s');l.style.animationDelay=(-(G.ph[k]||0)*G.d)+'s';});
+ const cyc=()=>{G.beats.forEach((b,i)=>gt.to.push(setTimeout(()=>{hoof();const e=beats.children[i];if(e){e.classList.add('on');setTimeout(()=>e.classList.remove('on'),120);}},b*G.d*1000)));if(gt.to.length>40)gt.to=gt.to.slice(-12);};
+ cyc();gt.iv=setInterval(cyc,G.d*1000);
+}
+function gaitsMenu(){
+ showOverlay('<h2>🐎 Askellajit</h2><p>Katso ja kuuntele, miten hevonen liikkuu käynnissä, ravissa ja laukassa!</p><div class="opts" style="flex-direction:column;align-items:stretch"><button class="opt" id="learn">📖 Katso ja kuuntele</button><button class="opt" id="test">🎯 Arvaa askellaji<small>Kuuntele kavioita!</small></button></div><div class="row"><button class="opt" id="back">◀ Takaisin</button></div>','sub');
+ $('learn').onclick=()=>startGaits('learn');$('test').onclick=()=>startGaits('test');$('back').onclick=menu;
+}
+function startGaits(mode){
+ leave();st=null;hideOverlay();showView('screen');
+ gt={mode,iv:null,to:[],i:0,score:0,qs:shuffle(['walk','trot','canter','walk','trot','canter']),lock:false};
+ cleanup=()=>{if(gt){clearInterval(gt.iv);gt.to.forEach(clearTimeout);}gt=null;};
+ $('screen').innerHTML='<div class="gstage" id="gstage"><div class="ground"></div>'+horseBody()+'</div><div class="beats" id="beats"></div><div class="partinfo" id="ginfo"></div><div class="gbtns" id="gbtns"></div>';
+ const keys=['walk','trot','canter'];
+ $('gbtns').innerHTML=keys.map(k=>'<button class="act" data-g="'+k+'"><span class="e">'+GAITS[k].e+'</span>'+GAITS[k].n+'</button>').join('')+(mode==='learn'?'<button class="act" data-g=""><span class="e">✋</span>Seis</button>':'<button class="act" data-g="again"><span class="e">🔁</span>Uudestaan</button>');
+ document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>gaitBtn(b.dataset.g,b));
+ if(mode==='learn'){setHead('Askellajit');$('ginfo').innerHTML='<b>Valitse askellaji!</b>Laita äänet päälle, niin kuulet kavioiden tahdin.';}
+ else gaitQ();
+}
+function gaitQ(){setHead('Arvaa askellaji','<span class="pill">✅ '+gt.score+'</span><span class="pill">'+(gt.i+1)+'/6</span>');$('ginfo').innerHTML='<b>Mikä askellaji tämä on?</b>Katso jalkoja ja kuuntele tahtia.';gt.lock=false;setGait(gt.qs[gt.i]);}
+function gaitBtn(g,b){
+ if(!gt)return;
+ if(gt.mode==='learn'){setGait(g||null);$('ginfo').innerHTML=g?'<b>'+GAITS[g].e+' '+GAITS[g].n+'</b>'+GAITS[g].t:'<b>✋ Seis!</b>Hevonen pysähtyy. Sano "hoo" ja istu syvälle satulaan.';return;}
+ if(g==='again'){setGait(gt.qs[gt.i]);return;}
+ if(gt.lock)return;gt.lock=true;const want=gt.qs[gt.i],ok=g===want;
+ if(ok){gt.score++;sMatch();$('ginfo').innerHTML='<b>✅ Oikein, '+GAITS[want].n.toLowerCase()+'!</b>'+GAITS[want].t;}
+ else{sNope();$('ginfo').innerHTML='<b>❌ Se oli '+GAITS[want].n.toLowerCase()+'</b>'+GAITS[want].t;}
+ const me=gt;setTimeout(()=>{if(gt!==me)return;gt.i++;if(gt.i<gt.qs.length)gaitQ();else{setGait(null);const s=gt.score,stars=s>=6?3:s>=5?2:s>=3?1:0,gain=s;save.carrots+=gain;persist();if(stars>=2){sWin();confetti();}
+  showOverlay('<h2>'+(stars===3?'Täydellistä! 🎉':stars===2?'Hienoa! 😊':'Hyvä yritys! 💪')+'</h2><div class="stars">'+starStr(stars)+'</div><p><b>'+s+' / 6</b> oikein<br>+'+gain+' 🥕</p><button class="big" id="again">Uudestaan</button><div class="row"><button class="opt" id="learn">📖 Katso ja kuuntele</button><button class="opt" id="tomenu">🏠 Valikko</button></div>','end');
+  $('again').onclick=()=>startGaits('test');$('learn').onclick=()=>startGaits('learn');$('tomenu').onclick=home;}},2600);
+}
+
 $('menuBtn').onclick=home;
 home();
 </script>
