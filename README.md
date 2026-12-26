@@ -3,6 +3,9 @@
 Muistipeli Ankkurilahden Ratsutilan hevosista (8-vuotiaalle).
 
 - 7 tasoa (4–12 paria), jokaisesta tasosta 2 uutta hevosta talliin
+- Nimi & kuva -muistipeli (6 tasoa)
+- Kuka hevonen? -visa ja hevostietovisa
+- Hoitotalli: ruoki, harjaa, rapsuta; porkkanoilla herkkuja ja koristeita
 - Kaksinpeli vuorotellen
 - Hevosten tiedot ja kuvat: https://alr.fi/hevoset/ (kuvat tallin/valokuvaajan, vain yksityiskäyttöön)
 
