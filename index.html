@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#7b4fd6">
+<title>Hevosmuisti 🐴</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%}
+body{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;background:linear-gradient(160deg,#bfe6ff 0%,#e9d9ff 55%,#ffd9ec 100%);color:#3a2a5c;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+header{width:100%;max-width:900px;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:8px}
+h1{margin:0;font-size:clamp(18px,5vw,28px);color:#6a3fc2;text-shadow:0 2px 0 #fff;text-align:center}
+.stats{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pill{background:#fff;border-radius:999px;padding:6px 12px;font-weight:bold;box-shadow:0 2px 6px #0002;font-size:clamp(13px,3.5vw,17px);white-space:nowrap}
+.pill.on{outline:3px solid #ff5fa8}
+#board{display:grid;padding:8px 12px 16px;width:100%;perspective:900px}
+.card{position:relative;aspect-ratio:3/4;border:0;padding:0;background:none;cursor:pointer;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.card.flip,.card.done{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px #0003}
+.back{background:repeating-linear-gradient(45deg,#8a5ce6 0 12px,#7b4fd6 12px 24px);border:4px solid #fff;color:#fff;font-size:clamp(24px,7vw,44px)}
+.front{background:#fff;border:4px solid #fff;transform:rotateY(180deg);flex-direction:column;justify-content:flex-start;overflow:hidden}
+.front img{width:100%;flex:1;min-height:0;object-fit:cover;display:block}
+.front .nm{font-weight:bold;font-size:clamp(11px,3.4vw,18px);line-height:1;padding:4px 2px;background:#fff;width:100%}
+.card.done .front{border-color:#ffd23f;animation:glow 1s ease-in-out}
+.card.done{cursor:default}
+.card.nope .front{animation:shake .4s}
+@keyframes glow{0%,100%{box-shadow:0 3px 8px #0003}50%{box-shadow:0 0 22px 6px #ffd23f}}
+@keyframes shake{0%,100%{translate:0}25%{translate:-6px}75%{translate:6px}}
+#toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:#fff;padding:10px 20px;border-radius:999px;font-weight:bold;font-size:clamp(16px,4.5vw,22px);box-shadow:0 4px 14px #0003;opacity:0;transition:opacity .3s,bottom .3s;pointer-events:none;z-index:5;white-space:nowrap}
+#toast.show{opacity:1;bottom:40px}
+#overlay{position:fixed;inset:0;background:#3a2a5cb0;display:flex;align-items:center;justify-content:center;z-index:10;padding:14px}
+.panel{background:#fff;border-radius:24px;padding:20px 18px;max-width:480px;width:100%;text-align:center;box-shadow:0 10px 30px #0005;max-height:94vh;overflow:auto}
+.panel h2{margin:4px 0 6px;color:#6a3fc2;font-size:clamp(24px,7vw,34px)}
+.panel p{margin:6px 0 12px;font-size:17px}
+.opts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.opt{border:3px solid #d8c8ff;background:#f5f0ff;border-radius:14px;padding:10px 14px;font:inherit;font-size:16px;font-weight:bold;color:#3a2a5c;cursor:pointer;min-width:90px}
+.opt small{display:block;font-weight:normal;font-size:12px;opacity:.8}
+.opt.sel{border-color:#7b4fd6;background:#7b4fd6;color:#fff}
+.opt:disabled{opacity:.45;cursor:default}
+.big{margin-top:10px;border:0;background:linear-gradient(#ff7ab8,#ff4f9a);color:#fff;font:inherit;font-weight:bold;font-size:22px;padding:14px 34px;border-radius:999px;box-shadow:0 4px 0 #c2187a;cursor:pointer}
+.big:active{translate:0 3px;box-shadow:0 1px 0 #c2187a}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.stars{font-size:44px;letter-spacing:4px;margin:4px 0}
+.mini{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:8px 0}
+.mini img{width:54px;height:54px;object-fit:cover;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 5px #0003}
+.lvls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.lv{border:3px solid #d8c8ff;background:#f5f0ff;border-radius:14px;padding:8px 2px;font:inherit;font-weight:bold;font-size:20px;color:#3a2a5c;cursor:pointer}
+.lv small{display:block;font-size:11px;font-weight:normal;letter-spacing:-1px}
+.lv:disabled{opacity:.4;cursor:default}
+.lv.next{border-color:#ff4f9a;background:#ffe3f0}
+.stable{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;margin:10px 0}
+.stall{border:3px solid #e2c99b;background:#fff7e6;border-radius:14px;padding:4px;font:inherit;cursor:pointer;color:#3a2a5c}
+.stall img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.stall b{display:block;font-size:14px}
+.stall.lock{background:#eee;border-color:#ccc;cursor:default}
+.stall.lock img{filter:brightness(0) opacity(.25)}
+.prize{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.prize img{width:150px;height:150px;object-fit:cover;border-radius:18px;border:4px solid #ffd23f}.info{font-size:15px;text-align:left;display:inline-block;margin:4px 0 8px;line-height:1.5}
+.conf{position:fixed;top:-20px;width:10px;height:14px;z-index:20;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+#menuBtn{border:0;background:#fff;border-radius:999px;width:40px;height:40px;font-size:20px;box-shadow:0 2px 6px #0002;cursor:pointer;flex:none}
+</style>
+</head>
+<body>
+<header>
+  <button id="menuBtn" aria-label="Valikko">🏠</button>
+  <h1 id="title">Hevosmuisti 🐴</h1>
+  <div class="stats" id="stats"></div>
+</header>
+<div id="board"></div>
+<div id="toast"></div>
+<div id="overlay"></div>
+<script>
+// Ankkurilahden Ratsutilan hevoset (https://alr.fi/hevoset/)
+// n = kutsumanimi, f = virallinen nimi, k = väri, pos = kuvan rajaus
+const HORSES=[
+ {id:'aapo',n:'Aapo',f:'Alamo II',sex:'ruuna',y:2003,h:'170 cm',r:'wielkopolski',k:'ruunikko',pos:'50% 20%'},
+ {id:'pepe',n:'Pepe',f:'Spezia',sex:'ruuna',y:2011,h:'168 cm',r:'FWB',k:'mustavalkoinen kirjava',pos:'40% 20%'},
+ {id:'leila',n:'Leila',f:'Cielavina',sex:'tamma',y:2012,h:'168 cm',r:'latvialainen lämminverinen',k:'ruunikko',pos:'50% 15%'},
+ {id:'kikka',n:'Kikka',f:'Diga II',sex:'tamma',y:2008,h:'158 cm',r:'latvianhevonen',k:'ruunikko',pos:'40% 30%'},
+ {id:'kalle',n:'Kalle',f:'Caruso III',sex:'ruuna',y:2001,h:'168 cm',r:'torinhevonen',k:'rautias',pos:'50% 20%'},
+ {id:'aapeli',n:'Aapeli',f:'Lilltax Alfons',sex:'ruuna',y:2011,h:'170,5 cm',r:'suomenhevonen',k:'rautias',pos:'50% 15%'},
+ {id:'iiris',n:'Iiris',f:'Iris Harbor',sex:'tamma',y:2010,h:'',r:'lämminverinen',k:'tummanruunikko',pos:'55% 25%'},
+ {id:'tuure',n:'Tuure',f:'Thumper',sex:'ruuna',y:2010,h:'n. 150 cm',r:'irlanninkob',k:'kirjava',pos:'40% 25%'},
+ {id:'vesku',n:'Vesku',f:'Vesper',sex:'ruuna',y:2014,h:'145 cm',r:'eestinhevonen',k:'ruunikko',pos:'45% 30%'},
+ {id:'kaija',n:'Kaija',f:'Gaja',sex:'tamma',y:2006,h:'137 cm',r:'risteytys',k:'rautias, vaalea harja',pos:'45% 40%'},
+ {id:'rami',n:'Rami',f:'Ramsay',sex:'ruuna',y:2017,h:'146 cm',r:'eestinhevonen',k:'rautias, vaalea harja',pos:'60% 25%'},
+ {id:'tepa',n:'Tepa',f:'Tendemans',sex:'ruuna',y:2003,h:'145 cm',r:'risteytys',k:'rautias, leveä läsi',pos:'50% 15%'},
+ {id:'nelli',n:'Nelli',f:'Nelliino',sex:'tamma',y:2009,h:'141 cm',r:'risteytys',k:'kimo',pos:'50% 15%'},
+ {id:'mikko',n:'Mikko',f:'Midnight Magic',sex:'ruuna',y:2002,h:'140 cm',r:'new forest',k:'rautias, vaalea harja',pos:'50% 20%'},
+ {id:'arttu',n:'Arttu',f:'Artist',sex:'ruuna',y:2005,h:'148 cm',r:'eestiläinen ratsuponi',k:'vaalea, siniset silmät',pos:'40% 25%'},
+ {id:'kevin',n:'Kevin',f:'Bananas',sex:'ruuna',y:2014,h:'145 cm',r:'risteytys',k:'hallakko',pos:'50% 20%'},
+ {id:'hertsi',n:'Hertsi',f:'Lightning Hero',sex:'ruuna',y:2002,h:'112 cm',r:'shetlanninponi',k:'rautias',pos:'40% 40%'},
+ {id:'peppi',n:'Peppi',f:'Bibi',sex:'tamma',y:2015,h:'118 cm',r:'risteytys',k:'kirjava',pos:'50% 45%'},
+ {id:'tero',n:'Tero',f:'Pinki',sex:'ruuna',y:2011,h:'97 cm',r:'risteytys',k:'valkoinen',pos:'50% 20%'}
+];
+const START_HORSES=5;                // tallissa alusta asti
+const LEVELS=[4,5,6,6,8,10,12].map((p,i)=>({n:i+1,pairs:p,prize:[START_HORSES+i*2,START_HORSES+i*2+1]}));
+const $=id=>document.getElementById(id);
+function horseSVG(h){return '<img src="img/'+h.id+'.jpg" alt="'+h.n+'" draggable="false" style="object-position:'+(h.pos||'50% 20%')+'">';}
+// ---------- ääni ----------
+let ac=null,soundOn=true;
+function tone(f,d,t,v){if(!soundOn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.value=v||.12;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}}
+const sFlip=()=>tone(520,.07,'triangle');
+const sMatch=()=>{tone(660,.12);setTimeout(()=>tone(880,.16),110)};
+const sNope=()=>tone(200,.18,'square',.06);
+const sWin=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.22),i*140));
+// ---------- tallennus ----------
+const KEY='hevosmuisti_alr_v1';
+let save={unlocked:1,stars:{},best:{},sound:true,duoPairs:8};
+try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+soundOn=save.sound!==false;
+function persist(){save.sound=soundOn;try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+const owned=()=>START_HORSES+Math.min(LEVELS.length,save.unlocked-1);
+// ---------- peli ----------
+let st=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+// mode: {type:'level',lvl} tai {type:'duo',pairs}
+function start(mode){
+ const pairs=mode.type==='level'?LEVELS[mode.lvl].pairs:mode.pairs;
+ let pool=shuffle(HORSES.map((h,i)=>i));
+ if(mode.type==='level'){const pz=LEVELS[mode.lvl].prize;pool=pz.concat(pool.filter(i=>!pz.includes(i)));}
+ const pick=shuffle(pool.slice(0,pairs)).map(i=>HORSES[i]);
+ const deck=shuffle(pick.concat(pick).map(h=>({h})));
+ if(st&&st.timer)clearInterval(st.timer);
+ st={mode,pairs,deck,open:[],lock:false,found:0,moves:0,t0:0,secs:0,timer:null,turn:0,score:[0,0]};
+ $('title').textContent=mode.type==='level'?'Taso '+(mode.lvl+1):'Kaksinpeli';
+ const b=$('board');b.innerHTML='';
+ deck.forEach((c,i)=>{
+  const el=document.createElement('button');el.className='card';
+  el.innerHTML='<div class="face back">🐴</div><div class="face front">'+horseSVG(c.h)+'<div class="nm">'+c.h.n+'</div></div>';
+  el.addEventListener('click',()=>flip(i));c.el=el;b.appendChild(el);
+ });
+ layout();hideOverlay();renderStats();
+}
+function layout(){
+ if(!st)return;const n=st.deck.length,b=$('board');
+ const W=Math.min(innerWidth,900)-24,H=innerHeight-($('title').parentNode.offsetHeight||60)-28;
+ const gap=Math.max(6,Math.min(12,innerWidth*.016));
+ let bestC=4,bestW=0;
+ for(let c=2;c<=8;c++){const r=Math.ceil(n/c);const cw=Math.min((W-gap*(c-1))/c,((H-gap*(r-1))/r)*.75);const waste=r*c-n;const score=cw-waste*3;if(score>bestW){bestW=score;bestC=c}}
+ const r=Math.ceil(n/bestC);const cw=Math.min((W-gap*(bestC-1))/bestC,((H-gap*(r-1))/r)*.75);
+ b.style.gap=gap+'px';b.style.gridTemplateColumns='repeat('+bestC+','+Math.floor(cw)+'px)';b.style.justifyContent='center';
+}
+addEventListener('resize',layout);
+function flip(i){
+ if(!st||st.lock)return;const c=st.deck[i];
+ if(c.done||st.open.includes(i))return;
+ if(!st.t0){st.t0=Date.now();st.timer=setInterval(()=>{st.secs=Math.floor((Date.now()-st.t0)/1000);renderStats()},500)}
+ c.el.classList.add('flip');sFlip();st.open.push(i);
+ if(st.open.length<2)return;
+ st.moves++;const [a,b]=st.open.map(k=>st.deck[k]);
+ st.lock=true;
+ if(a.h===b.h){
+  setTimeout(()=>{a.done=b.done=true;a.el.classList.add('done');b.el.classList.add('done');sMatch();
+   st.found++;st.score[st.turn]++;st.open=[];st.lock=false;
+   toast('✨ Löysit: '+a.h.n+'!'+(st.mode.type==='duo'?' Uusi vuoro!':''));renderStats();
+   if(st.found===st.pairs)setTimeout(win,800);},350);
+ }else{
+  setTimeout(()=>{a.el.classList.add('nope');b.el.classList.add('nope');sNope()},500);
+  setTimeout(()=>{a.el.classList.remove('flip','nope');b.el.classList.remove('flip','nope');st.open=[];st.lock=false;
+   if(st.mode.type==='duo'){st.turn=1-st.turn;toast('Vuoro: Pelaaja '+(st.turn+1))}renderStats();},1200);
+ }
+ renderStats();
+}
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function renderStats(){
+ const s=$('stats');if(!st){s.innerHTML='';return}
+ if(st.mode.type==='duo')s.innerHTML='<span class="pill'+(st.turn===0?' on':'')+'">🔵 '+st.score[0]+'</span><span class="pill'+(st.turn===1?' on':'')+'">🟣 '+st.score[1]+'</span>';
+ else s.innerHTML='<span class="pill">👆 '+st.moves+'</span><span class="pill">⏱️ '+fmt(st.secs)+'</span>';
+}
+let tt=null;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),1400)}
+function starsFor(moves,pairs){const r=moves/pairs;return r<=1.6?3:r<=2.3?2:1}
+function starStr(n){return '⭐'.repeat(n)+'<span style="opacity:.25">'+'⭐'.repeat(3-n)+'</span>'}
+function win(){
+ clearInterval(st.timer);sWin();confetti();
+ if(st.mode.type==='duo'){
+  const [p1,p2]=st.score;const t=p1===p2?'Tasapeli! 🤝':'Pelaaja '+(p1>p2?1:2)+' voitti! 🏆';
+  showOverlay('<h2>'+t+'</h2><p>🔵 Pelaaja 1: <b>'+p1+'</b> paria<br>🟣 Pelaaja 2: <b>'+p2+'</b> paria</p>'+
+   '<button class="big" id="again">Uusi peli!</button><div class="row"><button class="opt" id="tomenu">🏠 Valikko</button></div>');
+  $('again').onclick=()=>start(st.mode);$('tomenu').onclick=menu;return;
+ }
+ const li=st.mode.lvl,L=LEVELS[li];
+ const stars=starsFor(st.moves,L.pairs);
+ const prev=save.stars[li]||0;save.stars[li]=Math.max(prev,stars);
+ const b=save.best[li];const rec=!b||st.moves<b;if(rec)save.best[li]=st.moves;
+ const newHorse=save.unlocked===li+1;
+ if(newHorse)save.unlocked=li+2;
+ persist();
+ let h='<h2>Taso '+(li+1)+' läpi! 🎉</h2><div class="stars">'+starStr(stars)+'</div>'+
+  '<p><b>'+st.moves+'</b> yritystä · '+fmt(st.secs)+(rec&&b?'<br><b style="color:#ff4f9a">🏅 Uusi ennätys!</b>':'')+'</p>';
+ if(newHorse){const P=L.prize.map(i=>HORSES[i]);
+  h+='<p>Uudet hevoset talliin:</p><div class="prize">'+P.map(horseSVG).join('')+'</div><p><b style="font-size:24px">'+P.map(x=>x.n).join(' & ')+'</b></p>';}
+ const hasNext=li+1<LEVELS.length;
+ h+=(hasNext?'<button class="big" id="next">Seuraava taso ▶</button>':'<p><b>Kaikki tasot läpi ja talli täynnä! 🏆</b></p>')+
+  '<div class="row"><button class="opt" id="again">🔁 Uudestaan</button><button class="opt" id="stab">🐴 Talli</button><button class="opt" id="tomenu">🏠 Valikko</button></div>';
+ showOverlay(h);
+ if(hasNext)$('next').onclick=()=>start({type:'level',lvl:li+1});
+ $('again').onclick=()=>start({type:'level',lvl:li});$('stab').onclick=stable;$('tomenu').onclick=menu;
+}
+function confetti(){const cols=['#ff4f9a','#ffd23f','#6fb3ff','#7ed67e','#b48cff','#ff9a3c'];
+ for(let i=0;i<70;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%cols.length];
+  d.style.animationDuration=(1.8+Math.random()*1.8)+'s';d.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4500)}}
+function showOverlay(h){const o=$('overlay');o.innerHTML='<div class="panel">'+h+'</div>';o.style.display='flex'}
+function hideOverlay(){$('overlay').style.display='none'}
+function pause(){if(st&&st.timer){clearInterval(st.timer);st.timer=null;st.t0=st.t0?Date.now()-st.secs*1000:0;}}
+function menu(){
+ pause();
+ const next=Math.min(save.unlocked,LEVELS.length)-1;
+ const lv=LEVELS.map((L,i)=>{const open=i<save.unlocked;const s=save.stars[i]||0;
+  return '<button class="lv'+(i===next&&!save.stars[i]?' next':'')+'" data-l="'+i+'"'+(open?'':' disabled')+'>'+(open?L.n:'🔒')+'<small>'+(open?(s?'⭐'.repeat(s):L.pairs+' paria'):'&nbsp;')+'</small></button>'}).join('');
+ const demo=HORSES.slice(0,owned()).slice(-5).map(horseSVG).join('');
+ showOverlay('<h2>Hevosmuisti</h2><div class="mini">'+demo+'</div><p>Ankkurilahden tallin hevoset! Etsi parit, niin jokaisesta läpäistystä tasosta saat kaksi uutta hevosta talliin.</p>'+
+  '<button class="big" id="go">Pelaa: Taso '+(next+1)+' 🐎</button>'+
+  '<div class="lvls">'+lv+'</div>'+
+  '<div class="row"><button class="opt" id="stab">🐴 Talli<small>'+owned()+'/'+HORSES.length+' hevosta</small></button><button class="opt" id="duo">🙂🙂 Kaksinpeli<small>vuorotellen</small></button></div>'+
+  '<div class="row"><button class="opt" id="snd">'+(soundOn?'🔊 Äänet päällä':'🔇 Äänet pois')+'</button>'+(st?'<button class="opt" id="cont">▶ Jatka peliä</button>':'')+'</div>');
+ $('go').onclick=()=>start({type:'level',lvl:next});
+ document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>start({type:'level',lvl:+b.dataset.l}));
+ $('stab').onclick=stable;$('duo').onclick=duoMenu;
+ $('snd').onclick=()=>{soundOn=!soundOn;persist();menu()};
+ if(st)$('cont').onclick=resume;
+}
+function resume(){hideOverlay();if(st&&st.t0&&st.found<st.pairs){st.t0=Date.now()-st.secs*1000;st.timer=setInterval(()=>{st.secs=Math.floor((Date.now()-st.t0)/1000);renderStats()},500)}}
+function duoMenu(){
+ const ps=[6,8,12].map(p=>'<button class="opt'+(save.duoPairs===p?' sel':'')+'" data-p="'+p+'">'+p+' paria</button>').join('');
+ showOverlay('<h2>Kaksinpeli 🙂🙂</h2><p>Pelaajat kääntävät kortteja vuorotellen. Kun löydät parin, saat jatkaa! Eniten pareja löytänyt voittaa.</p>'+
+  '<div class="opts">'+ps+'</div><button class="big" id="go">Aloita!</button><div class="row"><button class="opt" id="back">◀ Takaisin</button></div>');
+ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{save.duoPairs=+b.dataset.p;persist();duoMenu()});
+ $('go').onclick=()=>start({type:'duo',pairs:save.duoPairs});$('back').onclick=menu;
+}
+function stable(){
+ const n=owned();
+ const cells=HORSES.map((h,i)=>{const own=i<n;const lvl=Math.floor((i-START_HORSES)/2)+1;
+  return '<button class="stall'+(own?'':' lock')+'" data-h="'+i+'">'+horseSVG(h)+'<b>'+(own?h.n:'Taso '+lvl)+'</b></button>'}).join('');
+ showOverlay('<h2>Talli 🐴</h2><p>'+n+' / '+HORSES.length+' hevosta. Napauta hevosta!</p><div class="stable">'+cells+'</div><div class="row"><button class="opt" id="back">◀ Takaisin</button></div>');
+ document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const i=+b.dataset.h;if(i>=n){toast('🔒 Voita taso '+(Math.floor((i-START_HORSES)/2)+1));return}
+  const h=HORSES[i];tone(700,.1);showOverlay('<div class="prize">'+horseSVG(h)+'</div><h2>'+h.n+'</h2><div class="info">📛 <b>'+h.f+'</b><br>🐴 '+h.sex+', '+h.k+'<br>🎂 syntynyt '+h.y+' ('+(new Date().getFullYear()-h.y)+' v)'+(h.h?'<br>📏 säkäkorkeus '+h.h:'')+'<br>🧬 '+h.r+'</div><br><button class="big" id="back">◀ Talliin</button>');$('back').onclick=stable;});
+ $('back').onclick=menu;
+}
+$('menuBtn').onclick=menu;
+menu();
+</script>
+</body>
+</html>
