@@ -11,10 +11,12 @@ android {
     }
     signingConfigs {
         fixed {
-            storeFile file('release.keystore')
-            storePassword 'hevosmuisti'
-            keyAlias 'hevosmuisti'
-            keyPassword 'hevosmuisti'
+            // Avain tulee GitHubin salaisuuksista (ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD)
+            storeFile file(System.getenv('KEYSTORE_FILE') ?: 'release.p12')
+            storeType 'pkcs12'
+            storePassword System.getenv('KEYSTORE_PASSWORD')
+            keyAlias 'hevospeli'
+            keyPassword System.getenv('KEYSTORE_PASSWORD')
         }
     }
     buildTypes {
