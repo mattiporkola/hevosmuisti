@@ -172,6 +172,8 @@ h1{margin:0;font-size:clamp(18px,5vw,28px);color:#6a3fc2;text-shadow:0 2px 0 #ff
 .fh b{font-size:13px}
 .qo.num{font-size:30px;padding:14px 6px}
 .lvlpill{background:#7b4fd6;color:#fff}
+.alrlogo{background:#fff;border-radius:18px;padding:6px 14px;display:inline-block;box-shadow:0 2px 8px #0002;margin-bottom:2px}
+.alrlogo img{height:104px;display:block}
 .credit{font-size:12px;opacity:.75;text-align:center;margin:10px 4px 0;line-height:1.35}
 </style>
 </head>
@@ -278,7 +280,7 @@ function menu(){
  const memNext=Math.min(save.unlocked,LEVELS.length), nNext=Math.min(save.nUnlocked,NLEVELS.length);
  const demo=shuffle(ownedHorses().slice()).slice(0,5).map(img).join('');
  const t=(id,bg,e,n,s)=>'<button class="tile" id="'+id+'" style="background:'+bg+'"><span class="e">'+e+'</span>'+n+'<small>'+s+'</small></button>';
- showOverlay('<h2>Hevospeli</h2><div class="mini">'+demo+'</div><div class="pill" style="display:inline-block">🥕 '+save.carrots+' porkkanaa</div>'+
+ showOverlay('<div class="alrlogo"><img src="img/alr-logo.jpg" alt="Ankkurilahden Ratsutila"></div><h2>Hevospeli</h2><div class="mini">'+demo+'</div><div class="pill" style="display:inline-block">🥕 '+save.carrots+' porkkanaa</div>'+
   '<div class="hub">'+
    '<h3>🎮 Pelit</h3>'+
    t('m1','linear-gradient(#a57cf0,#7b4fd6)','🃏','Muistipeli','Taso '+memNext+'/'+LEVELS.length)+
