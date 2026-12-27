@@ -23,23 +23,27 @@ jobs:
           mkdir -p android/app/src/main/assets
           cp index.html android/app/src/main/assets/
           cp -r img android/app/src/main/assets/
-      - name: Allekirjoitusavain (luodaan vain ensimmäisellä kerralla)
+      - name: Allekirjoitusavain salaisuuksista
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
         run: |
-          if [ ! -f android/app/release.keystore ]; then
-            keytool -genkeypair -v -keystore android/app/release.keystore -alias hevosmuisti -keyalg RSA -keysize 2048 -validity 10000 -storepass hevosmuisti -keypass hevosmuisti -dname "CN=Hevosmuisti, O=Porkola, C=FI"
-            echo "NEW_KEY=1" >> $GITHUB_ENV
-          fi
+          if [ -z "$KS_B64" ]; then echo "ANDROID_KEYSTORE_B64 puuttuu"; exit 1; fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/release.p12" >> $GITHUB_ENV
       - name: Rakenna APK
         env:
           VERSION_CODE: ${{ github.run_number }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: cd android && gradle assembleRelease --no-daemon
       - run: cp android/app/build/outputs/apk/release/app-release.apk hevosmuisti.apk
+      - name: Allekirjoituksen tarkistus
+        run: |
+          AS=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
+          $AS verify --print-certs hevosmuisti.apk | grep -i 'SHA-256'
+      - name: Poista avain
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.p12"
       - uses: actions/upload-artifact@v4
         with:
           name: hevosmuisti-apk
           path: hevosmuisti.apk
-      - if: env.NEW_KEY == '1'
-        uses: actions/upload-artifact@v4
-        with:
-          name: keystore
-          path: android/app/release.keystore
