@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7b4fd6">
-<title>Hevosmuisti 🐴</title>
+<title>Hevospeli 🐴</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;min-height:100%}
@@ -150,7 +150,7 @@ h1{margin:0;font-size:clamp(18px,5vw,28px);color:#6a3fc2;text-shadow:0 2px 0 #ff
 <body>
 <header>
   <button id="menuBtn" aria-label="Valikko">🏠</button>
-  <h1 id="title">Hevosmuisti 🐴</h1>
+  <h1 id="title">Hevospeli 🐴</h1>
   <div class="stats" id="stats"></div>
 </header>
 <div id="board"></div>
@@ -185,7 +185,7 @@ const START_HORSES=5;
 const LEVELS=[4,5,6,6,8,10,12].map((p,i)=>({pairs:p,prize:[START_HORSES+i*2,START_HORSES+i*2+1]}));
 const NLEVELS=[4,5,6,8,10,12].map(p=>({pairs:p}));
 const SHOP=[{id:'rusetti',e:'🎀',n:'Rusetti',p:5},{id:'kukat',e:'🌸',n:'Kukat',p:5},{id:'kello',e:'🔔',n:'Kello',p:8},{id:'ruusuke',e:'🏵️',n:'Ruusuke',p:10},{id:'nalle',e:'🧸',n:'Nalle',p:10},{id:'tahti',e:'⭐',n:'Tähti',p:12},{id:'pokaali',e:'🏆',n:'Pokaali',p:15},{id:'sydan',e:'💖',n:'Sydän',p:15},{id:'sateenkaari',e:'🌈',n:'Sateenkaari',p:20}];
-const $=id=>document.getElementById(id);
+const $=id=>{const o=document.getElementById('overlay');return (o&&o.style.display==='flex'&&o.querySelector('#'+id))||document.getElementById(id);};
 const img=h=>'<img src="img/'+h.id+'.jpg" alt="'+h.n+'" draggable="false" style="object-position:'+(h.pos||'50% 20%')+'">';
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -231,7 +231,7 @@ function menu(){
  const memNext=Math.min(save.unlocked,LEVELS.length), nNext=Math.min(save.nUnlocked,NLEVELS.length);
  const demo=shuffle(ownedHorses().slice()).slice(0,5).map(img).join('');
  const t=(id,bg,e,n,s)=>'<button class="tile" id="'+id+'" style="background:'+bg+'"><span class="e">'+e+'</span>'+n+'<small>'+s+'</small></button>';
- showOverlay('<h2>Hevosmuisti</h2><div class="mini">'+demo+'</div><div class="pill" style="display:inline-block">🥕 '+save.carrots+' porkkanaa</div>'+
+ showOverlay('<h2>Hevospeli</h2><div class="mini">'+demo+'</div><div class="pill" style="display:inline-block">🥕 '+save.carrots+' porkkanaa</div>'+
   '<div class="hub">'+
    '<h3>🎮 Pelit</h3>'+
    t('m1','linear-gradient(#a57cf0,#7b4fd6)','🃏','Muistipeli','Taso '+memNext+'/'+LEVELS.length)+
@@ -255,7 +255,7 @@ function menu(){
  $('snd').onclick=()=>{soundOn=!soundOn;persist();menu()};
  if($('cont'))$('cont').onclick=resume;
 }
-function home(){leave();st=null;showView('none');setHead('Hevosmuisti 🐴',carrotPill());menu();}
+function home(){leave();st=null;showView('none');setHead('Hevospeli 🐴',carrotPill());menu();}
 function levelMenu(kind){
  const L=kind==='mem'?LEVELS:NLEVELS, un=kind==='mem'?save.unlocked:save.nUnlocked, stars=kind==='mem'?save.stars:save.nStars;
  const next=Math.min(un,L.length)-1;
@@ -430,10 +430,10 @@ function careSelect(){
  const avg=h=>{const c=careOf(h);return (c.food+c.clean+c.joy)/3};
  $('screen').innerHTML='<div class="qtxt">Kenet haluat hoitaa?</div><div class="decor">'+save.items.map(id=>SHOP.find(x=>x.id===id).e).join('')+'</div><div class="stable" style="width:100%">'+
   hs.map((h,i)=>{const a=avg(h);return '<button class="stall" data-h="'+i+'">'+img(h)+'<b>'+(save.fav===h.id?'💖 ':'')+h.n+'</b><small>'+(a>85?'😊 Onnellinen':a>50?'🙂 Ok':'🥺 Kaipaa hoitoa')+'</small></button>'}).join('')+
-  '</div><div class="row"><button class="opt" id="shop">🛍️ Kauppa</button><button class="opt" id="back">🏠 Valikko</button></div>';
+  '</div><div class="row"><button class="opt" id="cshop">🛍️ Kauppa</button><button class="opt" id="cback">🏠 Valikko</button></div>';
  persist();
  document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>careHorse(hs[+b.dataset.h]));
- $('shop').onclick=shop;$('back').onclick=home;
+ $('cshop').onclick=shop;$('cback').onclick=home;
 }
 function careHorse(h){
  leave();showView('screen');
