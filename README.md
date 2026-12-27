@@ -10,6 +10,8 @@ Muistipeli Ankkurilahden Ratsutilan hevosista (8-vuotiaalle).
 - Varusta hevonen (ennen ja jälkeen ratsastuksen)
 - Hevosen osat: opettele + testi
 - Askellajit: käynti, ravi, laukka animaationa ja äänenä + arvauspeli
+- Tallin säännöt -visa (turvallisuus)
+- Hevoskauppa (vaihtorahat) ja Ruokintalaskut (kerto/jako), mukautuva vaikeus 4 tasoa
 - Kaksinpeli vuorotellen
 - Hevosten tiedot ja kuvat: https://alr.fi/hevoset/ (kuvat tallin/valokuvaajan, vain yksityiskäyttöön)
 
