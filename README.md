@@ -1,4 +1,4 @@
-# Hevosmuisti 🐴
+# Hevospeli 🐴
 
 Muistipeli Ankkurilahden Ratsutilan hevosista (8-vuotiaalle).
 
