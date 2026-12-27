@@ -145,6 +145,32 @@ h1{margin:0;font-size:clamp(18px,5vw,28px);color:#6a3fc2;text-shadow:0 2px 0 #ff
 .beat{width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 4px #0002;transition:background .08s,transform .08s}
 .beat.on{background:#ff4f9a;transform:scale(1.25)}
 .gbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:520px;margin-top:8px}
+
+.designer{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.dprev{width:min(56vw,30vh);aspect-ratio:1;border-radius:20px;overflow:hidden;border:5px solid #fff;box-shadow:0 4px 12px #0003}
+.dprev img{width:100%;height:100%;display:block}
+.dlabel{font-weight:bold;align-self:flex-start;margin-top:4px}
+.sw{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.sw button{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 5px #0003;cursor:pointer}
+.sw button.sel{outline:4px solid #ff4f9a;transform:scale(1.1)}
+.nameinp{font:inherit;font-size:22px;font-weight:bold;text-align:center;padding:8px 12px;border-radius:14px;border:3px solid #d8c8ff;width:100%;max-width:300px;color:#6a3fc2;user-select:text;-webkit-user-select:text}
+.teacher{background:#fff;border-radius:18px;padding:10px 14px;margin:8px 0;box-shadow:0 2px 6px #0002;font-size:18px;font-weight:bold;text-align:center;width:100%;max-width:520px;position:relative}
+.teacher:before{content:"🧑‍🏫";font-size:30px;display:block}
+.lsteps{display:flex;gap:6px;justify-content:center;margin:2px 0 6px}
+.lsteps span{font-size:22px;opacity:.3}.lsteps span.on{opacity:1;transform:scale(1.2)}.lsteps span.done{opacity:.8}
+
+.mvis{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0;max-width:520px}
+.mitem{background:#fff;border-radius:16px;padding:6px 10px;box-shadow:0 2px 6px #0002;text-align:center;min-width:76px}
+.mitem .e{font-size:34px;display:block}
+.mitem b{display:block;font-size:14px}
+.mitem .pr{display:inline-block;background:#ffe082;border-radius:999px;padding:1px 8px;font-weight:bold;font-size:15px;margin-top:2px}
+.wallet{background:#fff3c4;border:3px dashed #f9a825;border-radius:16px;padding:6px 12px;font-weight:bold;font-size:18px;margin:4px 0}
+.fh{background:#fff;border-radius:14px;padding:4px;box-shadow:0 2px 6px #0002;width:96px;text-align:center}
+.fh img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.fh .fd{font-size:18px;line-height:1.1;min-height:22px;word-break:break-all}
+.fh b{font-size:13px}
+.qo.num{font-size:30px;padding:14px 6px}
+.lvlpill{background:#7b4fd6;color:#fff}
 </style>
 </head>
 <body>
@@ -186,7 +212,26 @@ const LEVELS=[4,5,6,6,8,10,12].map((p,i)=>({pairs:p,prize:[START_HORSES+i*2,STAR
 const NLEVELS=[4,5,6,8,10,12].map(p=>({pairs:p}));
 const SHOP=[{id:'rusetti',e:'🎀',n:'Rusetti',p:5},{id:'kukat',e:'🌸',n:'Kukat',p:5},{id:'kello',e:'🔔',n:'Kello',p:8},{id:'ruusuke',e:'🏵️',n:'Ruusuke',p:10},{id:'nalle',e:'🧸',n:'Nalle',p:10},{id:'tahti',e:'⭐',n:'Tähti',p:12},{id:'pokaali',e:'🏆',n:'Pokaali',p:15},{id:'sydan',e:'💖',n:'Sydän',p:15},{id:'sateenkaari',e:'🌈',n:'Sateenkaari',p:20}];
 const $=id=>{const o=document.getElementById('overlay');return (o&&o.style.display==='flex'&&o.querySelector('#'+id))||document.getElementById(id);};
-const img=h=>'<img src="img/'+h.id+'.jpg" alt="'+h.n+'" draggable="false" style="object-position:'+(h.pos||'50% 20%')+'">';
+function headSVG(h){
+ let mark='';
+ if(h.mark==='blaze')mark='<path d="M37 27 C33 34 27 42 21 50 L24 52 C30 44 36 36 40 29 Z" fill="#fff"/>';
+ if(h.mark==='star')mark='<path d="M41 27 l1.6 3.4 3.7.4-2.8 2.5.8 3.6-3.3-1.9-3.2 1.9.8-3.6-2.8-2.5 3.7-.4z" fill="#fff"/>';
+ if(h.mark==='gold')mark='<path d="M41 25 l2 4.2 4.6.5-3.4 3.1 1 4.5-4.2-2.4-4 2.4 1-4.5-3.5-3.1 4.6-.5z" fill="#ffd23f" stroke="#c98a00" stroke-width="1"/>';
+ if(h.mark==='snip')mark='<ellipse cx="19" cy="55" rx="5" ry="4" fill="#fff"/>';
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="400" height="400"><rect width="100" height="100" fill="#dff3ff"/><circle cx="84" cy="16" r="9" fill="#ffe27a"/><rect y="80" width="100" height="20" fill="#9ed98a"/>'+
+ '<path d="M60 101 C62 80 60 66 54 56 C48 58 40 60 33 63 C26 66 17 66 13 60 C9 54 12 47 18 41 C25 33 31 27 38 24 L40 12 L47 21 C58 26 68 38 74 54 C79 68 82 84 82 101 Z" fill="'+h.c+'" stroke="#3a2a5c" stroke-width="2.5" stroke-linejoin="round"/>'+mark+
+ '<path d="M47 21 L52 11 L54 25 C64 32 72 44 78 58 C83 70 86 84 88 101 L82 101 C82 84 79 68 74 54 C68 38 58 26 47 21 Z" fill="'+h.m+'" stroke="#3a2a5c" stroke-width="2.5" stroke-linejoin="round"/>'+
+ '<path d="M40 25 C36 30 33 30 30 28" fill="none" stroke="'+h.m+'" stroke-width="5" stroke-linecap="round"/>'+
+ '<circle cx="34" cy="38" r="4.6" fill="#fff" stroke="#3a2a5c" stroke-width="1.5"/><circle cx="33" cy="38.5" r="2.6" fill="#1a1020"/><circle cx="32" cy="37.3" r="1" fill="#fff"/>'+
+ '<ellipse cx="17" cy="53" rx="2.2" ry="1.5" fill="#3a2a5c"/><path d="M16 60 C20 62 24 61 27 59" fill="none" stroke="#3a2a5c" stroke-width="1.8" stroke-linecap="round"/>'+
+ '<ellipse cx="42" cy="48" rx="4" ry="2.5" fill="#ff7aa8" opacity=".45"/></svg>';
+}
+const hsrc=h=>h.custom?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(headSVG(h)):'img/'+h.id+'.jpg';
+const img=h=>'<img src="'+hsrc(h)+'" alt="" draggable="false" style="object-position:'+(h.pos||'50% 20%')+'">';
+const myHorses=()=>(save.my||[]).map(x=>Object.assign({custom:true,pos:'50% 50%',f:'Oma hevonen ✏️',r:'unelmahevonen'},x));
+const allMyHorses=()=>ownedHorses().concat(myHorses());
+const findHorse=id=>HORSES.find(x=>x.id===id)||myHorses().find(x=>x.id===id);
+const esc=t=>String(t).replace(/[<>&"']/g,'');
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 // ---------- ääni ----------
@@ -227,7 +272,7 @@ function pause(){if(st&&st.timer){clearInterval(st.timer);st.timer=null;}}
 
 // ================= PÄÄVALIKKO =================
 function menu(){
- pause();if(gt)leave();
+ pause();if(gt||ls)leave();
  const memNext=Math.min(save.unlocked,LEVELS.length), nNext=Math.min(save.nUnlocked,NLEVELS.length);
  const demo=shuffle(ownedHorses().slice()).slice(0,5).map(img).join('');
  const t=(id,bg,e,n,s)=>'<button class="tile" id="'+id+'" style="background:'+bg+'"><span class="e">'+e+'</span>'+n+'<small>'+s+'</small></button>';
@@ -243,7 +288,13 @@ function menu(){
    t('m8','linear-gradient(#ffb199,#e8613c)','🔍','Hevosen osat','Säkä, kavio…')+
    t('m9','linear-gradient(#9fe0d8,#2aa198)','🐎','Askellajit','Käynti, ravi, laukka')+
    t('m10','linear-gradient(#c7b28f,#8a6a3a)','🏇','Varusta hevonen','Satula ja suitset')+
+   t('m13','linear-gradient(#ffd54f,#f9a825)','🦺','Tallin säännöt',save.safeBest?'Ennätys '+save.safeBest+'/10':'Turvallisuus')+
+   '<h3>🧮 Matikka</h3>'+
+   t('m14','linear-gradient(#80deea,#00838f)','🛒','Hevoskauppa',save.mathBest&&save.mathBest.shop?'Taso '+save.mathBest.shop+'/4':'Laske vaihtorahat')+
+   t('m15','linear-gradient(#ffab91,#d84315)','🥕','Ruokintalaskut',save.mathBest&&save.mathBest.feed?'Taso '+save.mathBest.feed+'/4':'Kerto- ja jakolaskut')+
    '<h3>🏠 Tallilla</h3>'+
+   t('m11','linear-gradient(#ff8f8f,#e04848)','🏇','Ratsastustunti',(save.lessons?save.lessons+' tuntia':'Tarina tallilla'))+
+   t('m12','linear-gradient(#b9a2ff,#6a3fc2)','✏️','Oma hevonen',(save.my&&save.my.length?save.my.length+' omaa':'Suunnittele'))+
    t('m5','linear-gradient(#8fdc7e,#3c9e3c)','🪮','Hoitotalli','Ruoki ja harjaa')+
    t('m6','linear-gradient(#d9b07a,#a8763a)','🐴','Talli',owned()+'/'+HORSES.length+' hevosta')+
   '</div>'+
@@ -251,7 +302,7 @@ function menu(){
   (st&&st.found<st.pairs&&$('board').style.display!=='none'?'<div class="row"><button class="opt" id="cont">▶ Jatka peliä</button></div>':''),'hub');
  $('m1').onclick=()=>levelMenu('mem');$('m2').onclick=()=>levelMenu('name');
  $('m3').onclick=()=>startQuiz('who');$('m4').onclick=()=>startQuiz('fact');
- $('m5').onclick=careSelect;$('m7').onclick=()=>puzzleMenu();$('m8').onclick=partsMenu;$('m9').onclick=gaitsMenu;$('m10').onclick=tackMenu;$('m6').onclick=stable;$('duo').onclick=duoMenu;
+ $('m5').onclick=careSelect;$('m7').onclick=()=>puzzleMenu();$('m8').onclick=partsMenu;$('m9').onclick=gaitsMenu;$('m10').onclick=tackMenu;$('m11').onclick=lessonMenu;$('m13').onclick=()=>startQuiz('safe');$('m14').onclick=()=>startMath('shop');$('m15').onclick=()=>startMath('feed');$('m12').onclick=()=>designer();$('m6').onclick=stable;$('duo').onclick=duoMenu;
  $('snd').onclick=()=>{soundOn=!soundOn;persist();menu()};
  if($('cont'))$('cont').onclick=resume;
 }
@@ -334,7 +385,7 @@ function renderStats(){
 function resume(){hideOverlay();showView('board');layout();if(st&&st.secs>0&&st.found<st.pairs&&!st.timer)st.timer=setInterval(tick,1000);}
 function starsFor(moves,pairs,name){const r=moves/pairs;return name?(r<=1.9?3:r<=2.6?2:1):(r<=1.6?3:r<=2.3?2:1)}
 function win(){
- sWin();confetti();
+ sWin();confetti();setTimeout(()=>horseSound('whinny'),700);
  const m=st.mode;
  if(m.type==='duo'){
   const [p1,p2]=st.score;const t=p1===p2?'Tasapeli! 🤝':'Pelaaja '+(p1>p2?1:2)+' voitti! 🏆';
@@ -374,6 +425,7 @@ const FACTS={
 };
 function makeQuiz(kind){
  const qs=[],keys=new Set();
+ if(kind==='safe'){return shuffle(SAFETY.slice()).slice(0,10).map(x=>({q:x[0],opts:shuffle(x[1].map((t,i)=>({t,ok:i===0}))),ex:x[2]}));}
  if(kind==='who'){shuffle(HORSES.slice()).slice(0,10).forEach(h=>{qs.push({q:'Kuka tämä hevonen on?',img:h,opts:opt3(h,HORSES).map(x=>({t:x.n,ok:x===h})),ex:'Se on '+h.n+'!'});});return qs;}
  const gens=Object.keys(FACTS);let guard=0;
  while(qs.length<10&&guard++<200){const g=gens[qs.length%gens.length===0?Math.floor(Math.random()*gens.length):Math.floor(Math.random()*gens.length)];const q=FACTS[g]();if(keys.has(q.key))continue;keys.add(q.key);qs.push(q);}
@@ -388,7 +440,7 @@ function startQuiz(kind){
 }
 function renderQ(){
  const q=qz.qs[qz.i];qz.lock=false;
- setHead(qz.kind==='who'?'Kuka hevonen?':'Tietovisa','<span class="pill">✅ '+qz.score+'</span><span class="pill">'+(qz.i+1)+'/10</span>');
+ setHead({who:'Kuka hevonen?',fact:'Tietovisa',safe:'Tallin säännöt 🦺'}[qz.kind],'<span class="pill">✅ '+qz.score+'</span><span class="pill">'+(qz.i+1)+'/10</span>');
  const hasImgOpts=q.opts.some(o=>o.h);
  const cls=hasImgOpts?(q.opts.length===2?'two':'three'):(q.opts.length===2?'two':'');
  $('screen').innerHTML='<div class="qbar"><i style="width:'+(qz.i*10)+'%"></i></div>'+
@@ -400,14 +452,14 @@ function renderQ(){
 function answer(k,btn){
  if(qz.lock)return;qz.lock=true;const q=qz.qs[qz.i];const ok=q.opts[k].ok;
  document.querySelectorAll('.qo').forEach((b,j)=>{if(q.opts[j].ok)b.classList.add('ok');});
- if(ok){qz.score++;sMatch();$('expl').textContent='✅ Oikein! '+(qz.kind==='fact'?q.ex:'');}
+ if(ok){qz.score++;sMatch();$('expl').textContent='✅ Oikein! '+(qz.kind!=='who'?q.ex:'');}
  else{btn.classList.add('bad');sNope();$('expl').textContent='❌ '+q.ex;}
  $('stats').firstChild.textContent='✅ '+qz.score;
- const me=qz;setTimeout(()=>{if(qz!==me)return;qz.i++;if(qz.i<qz.qs.length)renderQ();else quizEnd();},ok?(qz.kind==='fact'?1800:1000):2400);
+ const me=qz;setTimeout(()=>{if(qz!==me)return;qz.i++;if(qz.i<qz.qs.length)renderQ();else quizEnd();},ok?(qz.kind!=='who'?2600:1000):3200);
 }
 function quizEnd(){
  const s=qz.score,kind=qz.kind;const stars=s>=9?3:s>=7?2:s>=4?1:0;
- const bk=kind==='who'?'quizBest':'factBest';const rec=s>save[bk];if(rec)save[bk]=s;
+ const bk={who:'quizBest',fact:'factBest',safe:'safeBest'}[kind];const rec=s>(save[bk]||0);if(rec)save[bk]=s;
  const gain=Math.ceil(s/2);save.carrots+=gain;persist();
  if(stars>=2){sWin();confetti();}else tone(520,.2);
  showOverlay('<h2>'+(stars===3?'Mahtavaa! 🎉':stars===2?'Hienoa! 😊':'Hyvä yritys! 💪')+'</h2><div class="stars">'+starStr(stars)+'</div><p><b>'+s+' / 10</b> oikein'+(rec?'<br><b style="color:#ff4f9a">🏅 Uusi ennätys!</b>':'')+'<br>+'+gain+' 🥕</p>'+
@@ -426,7 +478,7 @@ function careOf(h){
 }
 function careSelect(){
  leave();st=null;hideOverlay();showView('screen');setHead('Hoitotalli 🪮',carrotPill());
- const hs=ownedHorses();
+ const hs=allMyHorses();
  const avg=h=>{const c=careOf(h);return (c.food+c.clean+c.joy)/3};
  $('screen').innerHTML='<div class="qtxt">Kenet haluat hoitaa?</div><div class="decor">'+save.items.map(id=>SHOP.find(x=>x.id===id).e).join('')+'</div><div class="stable" style="width:100%">'+
   hs.map((h,i)=>{const a=avg(h);return '<button class="stall" data-h="'+i+'">'+img(h)+'<b>'+(save.fav===h.id?'💖 ':'')+h.n+'</b><small>'+(a>85?'😊 Onnellinen':a>50?'🙂 Ok':'🥺 Kaipaa hoitoa')+'</small></button>'}).join('')+
@@ -456,7 +508,7 @@ function careHorse(h){
  for(let i=0;i<nd;i++){const d=document.createElement('div');d.className='dirt';d.style.left=(8+Math.random()*72)+'%';d.style.top=(12+Math.random()*70)+'%';stage.appendChild(d);}
  const per=nd?(100-c.clean)/nd:0;
  function bars(){[['mf','food'],['mc','clean'],['mj','joy']].forEach(([id,k])=>{const v=Math.round(c[k]);const e=$(id);e.style.width=v+'%';e.style.background=v>70?'#3cb043':v>40?'#ffb300':'#e53935';});
-  if(!celebrated&&c.food>=99.5&&c.clean>=99.5&&c.joy>=99.5){celebrated=true;sWin();confetti();toast('💖 '+h.n+' on tosi onnellinen!');}persist();}
+  if(!celebrated&&c.food>=99.5&&c.clean>=99.5&&c.joy>=99.5){celebrated=true;horseSound('whinny');confetti();toast('💖 '+h.n+' on tosi onnellinen!');}persist();}
  function fx(e,x,y){const f=document.createElement('div');f.className='fx';f.textContent=e;f.style.left=x+'px';f.style.top=y+'px';stage.appendChild(f);setTimeout(()=>f.remove(),1000);}
  let down=null,moved=0,lastPet=0;
  function rel(ev){const r=stage.getBoundingClientRect();return [ev.clientX-r.left,ev.clientY-r.top];}
@@ -465,7 +517,7 @@ function careHorse(h){
  const bc=$('brushc');function showB(ev){const q=rel(ev);bc.style.left=q[0]+'px';bc.style.top=q[1]+'px';bc.style.display='block';}
  stage.onpointerdown=ev=>{down=rel(ev);moved=0;try{stage.setPointerCapture(ev.pointerId)}catch(e){}showB(ev);brush(ev);};
  stage.onpointermove=ev=>{if(!down)return;const p=rel(ev);const dm=Math.hypot(p[0]-down[0],p[1]-down[1]);moved+=dm;down=p;showB(ev);brush(ev);if(moved>40&&Math.random()<.15)fx('✨',p[0]-10,p[1]-20);};
- stage.onpointerup=ev=>{bc.style.display='none';if(down&&moved<12&&Date.now()-lastPet>250){lastPet=Date.now();const p=rel(ev);c.joy=Math.min(100,c.joy+5);fx(rnd(['💖','💕','😊','💗']),p[0]-15,p[1]-30);tone(700+Math.random()*200,.1);bars();}down=null;};
+ stage.onpointerup=ev=>{bc.style.display='none';if(down&&moved<12&&Date.now()-lastPet>250){lastPet=Date.now();const p=rel(ev);c.joy=Math.min(100,c.joy+5);fx(rnd(['💖','💕','😊','💗']),p[0]-15,p[1]-30);if(Date.now()-(window._lastN||0)>1800&&Math.random()<.45){window._lastN=Date.now();horseSound(rnd(['nicker','nicker','snort']));}else tone(700+Math.random()*200,.1);bars();}down=null;};
  stage.onpointercancel=()=>{down=null;bc.style.display='none'};
  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
   const a=b.dataset.a;const w=stage.offsetWidth;
@@ -476,7 +528,7 @@ function careHorse(h){
   if(c.food>=99.5&&F.j===0){toast(h.n+' on jo kylläinen!');return;}
   if(save.carrots<F.p){toast('Ei tarpeeksi porkkanoita 🥕. Pelaa peliä!');sNope();return;}
   save.carrots-=F.p;c.food=Math.min(100,c.food+F.f);c.joy=Math.min(100,c.joy+F.j);
-  fx(F.e,w*.15,w*.6);setTimeout(()=>fx('😋',w*.2,w*.5),250);sNom();head();bars();
+  fx(F.e,w*.15,w*.6);setTimeout(()=>fx('😋',w*.2,w*.5),250);sNom();if(F.j)setTimeout(()=>horseSound('nicker'),500);head();bars();
  });
  bars();
  cleanup=()=>{persist();};
@@ -495,9 +547,12 @@ function stable(){
  const n=owned();
  const cells=HORSES.map((h,i)=>{const own=i<n;const lvl=Math.floor((i-START_HORSES)/2)+1;
   return '<button class="stall'+(own?'':' lock')+'" data-h="'+i+'">'+img(h)+'<b>'+(own?h.n:'Taso '+lvl)+'</b></button>'}).join('');
- showOverlay('<h2>Talli 🐴</h2><p>'+n+' / '+HORSES.length+' hevosta. Napauta hevosta!</p><div class="stable">'+cells+'</div><div class="row"><button class="opt" id="back">◀ Takaisin</button></div>','sub');
+ const my=myHorses();const mycells=my.map(h=>'<button class="stall" data-my="'+h.id+'">'+img(h)+'<b>'+h.n+'</b></button>').join('')+(my.length<6?'<button class="stall" id="newmy"><span style="font-size:46px;display:block;padding:14px 0">➕</span><b>Uusi oma</b></button>':'');
+ showOverlay('<h2>Talli 🐴</h2><p>'+n+' / '+HORSES.length+' hevosta. Napauta hevosta!</p><div class="stable">'+cells+'</div><h3 style="color:#6a3fc2;margin:8px 0 0">✏️ Omat hevoset</h3><div class="stable">'+mycells+'</div><div class="row"><button class="opt" id="back">◀ Takaisin</button></div>','sub');
+ if($('newmy'))$('newmy').onclick=()=>designer();
+ document.querySelectorAll('[data-my]').forEach(b=>b.onclick=()=>myDetail(b.dataset.my));
  document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const i=+b.dataset.h;if(i>=n){toast('🔒 Voita muistipelin taso '+(Math.floor((i-START_HORSES)/2)+1));return}
-  const h=HORSES[i];tone(700,.1);
+  const h=HORSES[i];horseSound('nicker');
   showOverlay('<div class="prize">'+img(h)+'</div><h2>'+h.n+'</h2><div class="info">📛 <b>'+h.f+'</b><br>🐴 '+h.sex+', '+h.k+'<br>🎂 syntynyt '+h.y+(h.h?'<br>📏 säkäkorkeus '+h.h:'')+'<br>🧬 '+h.r+'</div><br><button class="big" id="care">🪮 Hoida</button><div class="row"><button class="opt" id="back">◀ Talliin</button></div>','sub');
   $('back').onclick=stable;$('care').onclick=()=>{hideOverlay();careHorse(h);};});
  $('back').onclick=menu;
@@ -521,10 +576,10 @@ function tackMenu(){
   '<button class="opt" id="ton">🏇 Ennen ratsastusta<small>Harjaus, satula ja suitset</small></button><button class="opt" id="toff">🛁 Ratsastuksen jälkeen<small>Varusteet pois ja hoito</small></button></div><div class="row"><button class="opt" id="back">◀ Takaisin</button></div>','sub');
  $('ton').onclick=()=>startTack('on');$('toff').onclick=()=>startTack('off');$('back').onclick=menu;
 }
-function startTack(kind){
- leave();st=null;hideOverlay();showView('screen');
- const T=TACK[kind];const h=save.fav?HORSES.find(x=>x.id===save.fav):rnd(ownedHorses());
- tk={kind,T,h,i:0,miss:0,wrongNow:0};cleanup=()=>{tk=null};
+function startTack(kind,opt){
+ opt=opt||{};if(!opt.keep){leave();st=null;}hideOverlay();showView('screen');
+ const T=TACK[kind];const h=opt.h||(save.fav&&findHorse(save.fav))||rnd(ownedHorses());
+ tk={kind,T,h,i:0,miss:0,wrongNow:0,onDone:opt.onDone};if(!opt.keep)cleanup=()=>{tk=null};
  setHead('Varusta '+h.n,carrotPill());
  $('screen').innerHTML='<div class="tack"><div class="tackhorse">'+img(h)+'</div><div class="tdone" id="tdone"></div><div class="qtxt" id="tq" style="margin:4px 0">'+T.q+'</div><div class="expl" id="texp" style="min-height:2.4em;margin:2px 0 8px">'+T.t+'</div><div class="shelf">'+
   shuffle(T.shelf.slice()).map(id=>'<button class="act" data-t="'+id+'"><span class="e">'+ITEMS[id].e+'</span>'+ITEMS[id].n+'</button>').join('')+'</div></div>';
@@ -536,6 +591,7 @@ function tackPick(id,btn){
   tk.i++;tk.wrongNow=0;sMatch();document.querySelectorAll('.act.hint').forEach(b=>b.classList.remove('hint'));
   if(!tk.T.steps.slice(tk.i).some(x=>x[0]===id))btn.classList.add('used');
   $('tdone').insertAdjacentHTML('beforeend','<span>'+ITEMS[id].e+'</span>');$('texp').textContent='✅ '+txt;
+  if(tk.i>=tk.T.steps.length&&tk.onDone){const f=tk.onDone,m=tk.miss;horseSound('nicker');setTimeout(()=>f(m),900);return;}
   if(tk.i>=tk.T.steps.length){const gain=tk.miss===0?4:2;save.carrots+=gain;persist();setHead('Varusta '+tk.h.n,carrotPill());
    setTimeout(()=>{if(!tk)return;sWin();confetti();showOverlay('<h2>'+tk.T.end+'</h2><div class="prize">'+img(tk.h)+'</div><p>'+(tk.miss===0?'Täydellinen, ei yhtään virhettä! ⭐⭐⭐':'Virheitä: '+tk.miss)+'<br>+'+gain+' 🥕</p><button class="big" id="again">Uudestaan</button><div class="row"><button class="opt" id="other">'+(tk.kind==='on'?'🛁 Ratsastuksen jälkeen':'🏇 Ennen ratsastusta')+'</button><button class="opt" id="tomenu">🏠 Valikko</button></div>','end');
     const k=tk.kind;$('again').onclick=()=>startTack(k);$('other').onclick=()=>startTack(k==='on'?'off':'on');$('tomenu').onclick=home;},700);}
@@ -551,18 +607,18 @@ function tackPick(id,btn){
 // ================= PALAPELI =================
 let pz=null;
 function puzzleMenu(sel){
- const hs=ownedHorses();sel=sel||{h:save.fav||hs[0].id,n:3};
+ const hs=allMyHorses();sel=sel||{h:save.fav||hs[0].id,n:3};
  showOverlay('<h2>🧩 Palapeli</h2><p>Valitse hevonen ja koko. Napauta kahta palaa, niin ne vaihtavat paikkaa!</p><div class="opts" style="margin-bottom:10px">'+[3,4,5].map(n=>'<button class="opt'+(sel.n===n?' sel':'')+'" data-n="'+n+'">'+(n*n)+' palaa<small>'+['Helppo','Keskitaso','Vaikea'][n-3]+'</small></button>').join('')+'</div>'+
   '<div class="stable">'+hs.map(h=>'<button class="stall" data-h="'+h.id+'"'+(sel.h===h.id?' style="border-color:#ff4f9a;background:#ffe3f0"':'')+'>'+img(h)+'<b>'+h.n+'</b></button>').join('')+'</div>'+
   '<button class="big" id="go">Aloita! 🧩</button><div class="row"><button class="opt" id="back">◀ Takaisin</button></div>','sub');
  const sc=$('overlay').firstChild.scrollTop;
  document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{puzzleMenu({h:sel.h,n:+b.dataset.n})});
  document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const t=$('overlay').firstChild.scrollTop;puzzleMenu({h:b.dataset.h,n:sel.n});$('overlay').firstChild.scrollTop=t;});
- $('go').onclick=()=>startPuzzle(HORSES.find(x=>x.id===sel.h),sel.n);$('back').onclick=menu;
+ $('go').onclick=()=>startPuzzle(findHorse(sel.h)||hs[0],sel.n);$('back').onclick=menu;
 }
 function startPuzzle(h,n){
  leave();st=null;hideOverlay();showView('screen');setHead('Palapeli: '+h.n,'<span class="pill" id="pzm">👆 0</span>');
- const im=new Image();im.src='img/'+h.id+'.jpg';
+ const im=new Image();im.src=hsrc(h);
  pz={h,n,order:[],sel:null,moves:0,done:false};const me=pz;cleanup=()=>{pz=null};
  $('screen').innerHTML='<div class="pz" id="pzb" style="grid-template-columns:repeat('+n+',1fr)"></div><div class="row"><button class="opt" id="peek">👀 Kurkista</button><button class="opt" id="newp">🔁 Uusi</button></div>';
  im.onload=()=>{if(pz!==me)return;
@@ -575,7 +631,7 @@ function drawPuzzle(){
  const b=$('pzb');const B=b.clientWidth-10-2*(pz.n-1)/1;const n=pz.n,cell=(b.clientWidth-10-2*(n-1))/n;const size=cell*n;
  const w=pz.im.naturalWidth,hh=pz.im.naturalHeight,scale=Math.max(size/w,size/hh),bw=w*scale,bh=hh*scale;
  const pos=(pz.h.pos||'50% 20%').split(' ').map(x=>parseFloat(x)/100);const ox=(bw-size)*pos[0],oy=(bh-size)*pos[1];
- b.innerHTML=pz.order.map((v,i)=>{const r=Math.floor(v/n),c=v%n;return '<div class="pc'+(v===i?' ok':'')+(pz.sel===i?' sel':'')+'" data-i="'+i+'" style="background-image:url(img/'+pz.h.id+'.jpg);background-size:'+bw+'px '+bh+'px;background-position:'+(-(ox+c*cell))+'px '+(-(oy+r*cell))+'px"></div>'}).join('');
+ b.innerHTML=pz.order.map((v,i)=>{const r=Math.floor(v/n),c=v%n;return '<div class="pc'+(v===i?' ok':'')+(pz.sel===i?' sel':'')+'" data-i="'+i+'" style="background-image:url(\''+hsrc(pz.h)+'\');background-size:'+bw+'px '+bh+'px;background-position:'+(-(ox+c*cell))+'px '+(-(oy+r*cell))+'px"></div>'}).join('');
  b.querySelectorAll('.pc').forEach(e=>e.onclick=()=>pzTap(+e.dataset.i));
 }
 function pzTap(i){
@@ -591,8 +647,9 @@ function pzTap(i){
 }
 
 // ================= HEVOSEN PIIRROS =================
-function horseBody(){
- const coat='#c0703a',dark='#9a5428',mane='#5a2d10';
+function shade(hex,f){const n=parseInt(hex.slice(1),16);const c=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v*f));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');}
+function horseBody(o){
+ o=o||{};const coat=o.coat||'#c0703a',dark=shade(coat,.8),mane=o.mane||'#5a2d10';
  const leg=(cls,x,col)=>'<g class="leg '+cls+'" style="transform-origin:'+(x+8)+'px 158px"><path d="M'+x+' 150 L'+(x+17)+' 150 L'+(x+14)+' 250 L'+(x+3)+' 250 Z" fill="'+col+'" stroke="#3a2a5c" stroke-width="2" stroke-linejoin="round"/><path d="M'+(x+1)+' 248 L'+(x+16)+' 248 L'+(x+18)+' 262 L'+(x-1)+' 262 Z" fill="#3a2a5c"/></g>';
  return '<svg class="hsvg" viewBox="40 12 305 262">'+
   '<g class="bodyg">'+
@@ -607,6 +664,7 @@ function horseBody(){
   '<circle cx="97" cy="66" r="4.5" fill="#1a1020"/><circle cx="95.5" cy="64.5" r="1.4" fill="#fff"/>'+
   '<ellipse cx="64" cy="104" rx="3" ry="2" fill="#3a2a5c"/>'+
   leg('lf',132,coat)+leg('lh',266,coat)+
+  (o.rider?'<path d="M178 100 Q205 92 238 100 L236 112 Q206 106 180 112 Z" fill="#6b3a1a" stroke="#3a2a5c" stroke-width="2"/><path d="M206 104 L198 142 L210 150" fill="none" stroke="#2e3f8a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M207 151 L214 152" stroke="#1a1020" stroke-width="9" stroke-linecap="round"/><rect x="197" y="58" width="18" height="46" rx="7" fill="#ff5fa8" stroke="#3a2a5c" stroke-width="2"/><path d="M202 70 L172 86 L150 92" fill="none" stroke="#ff5fa8" stroke-width="6" stroke-linecap="round"/><path d="M150 92 L112 60" stroke="#3a2a5c" stroke-width="1.5"/><circle cx="206" cy="47" r="10" fill="#ffd9b8" stroke="#3a2a5c" stroke-width="2"/><path d="M195 46 Q196 33 207 33 Q218 33 218 46 L222 46 Z" fill="#1a1020"/>':'')+
   '</g></svg>';
 }
 
@@ -704,6 +762,219 @@ function gaitBtn(g,b){
  const me=gt;setTimeout(()=>{if(gt!==me)return;gt.i++;if(gt.i<gt.qs.length)gaitQ();else{setGait(null);const s=gt.score,stars=s>=6?3:s>=5?2:s>=3?1:0,gain=s;save.carrots+=gain;persist();if(stars>=2){sWin();confetti();}
   showOverlay('<h2>'+(stars===3?'Täydellistä! 🎉':stars===2?'Hienoa! 😊':'Hyvä yritys! 💪')+'</h2><div class="stars">'+starStr(stars)+'</div><p><b>'+s+' / 6</b> oikein<br>+'+gain+' 🥕</p><button class="big" id="again">Uudestaan</button><div class="row"><button class="opt" id="learn">📖 Katso ja kuuntele</button><button class="opt" id="tomenu">🏠 Valikko</button></div>','end');
   $('again').onclick=()=>startGaits('test');$('learn').onclick=()=>startGaits('learn');$('tomenu').onclick=home;}},2600);
+}
+
+
+// ================= HEVOSEN ÄÄNET =================
+function horseSound(kind){
+ if(!soundOn)return;
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;
+  const out=ac.createGain();out.gain.value=.9;out.connect(ac.destination);
+  if(kind==='snort'){const len=Math.floor(ac.sampleRate*.35),b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.5);
+   const src=ac.createBufferSource();src.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(1400,t);f.frequency.linearRampToValueAtTime(500,t+.3);f.Q.value=.8;
+   const g=ac.createGain();g.gain.value=.5;src.connect(f);f.connect(g);g.connect(out);src.start(t);return;}
+  const o=ac.createOscillator();o.type='sawtooth';
+  const f=ac.createBiquadFilter();const env=ac.createGain();const am=ac.createGain();const lfo=ac.createOscillator();const lg=ac.createGain();
+  lfo.connect(lg);lg.connect(am.gain);o.connect(f);f.connect(am);am.connect(env);env.connect(out);
+  if(kind==='nicker'){
+   o.frequency.setValueAtTime(150,t);o.frequency.linearRampToValueAtTime(115,t+.8);f.type='lowpass';f.frequency.value=650;
+   lfo.frequency.value=13;am.gain.value=.55;lg.gain.value=.45;
+   env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(.35,t+.06);env.gain.setValueAtTime(.35,t+.5);env.gain.exponentialRampToValueAtTime(.0001,t+.85);
+   o.start(t);lfo.start(t);o.stop(t+.9);lfo.stop(t+.9);
+  }else{ // whinny
+   const vib=ac.createOscillator(),vg=ac.createGain();vib.frequency.value=9;vg.gain.value=45;vib.connect(vg);vg.connect(o.frequency);
+   o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(1150,t+.18);o.frequency.setValueAtTime(1150,t+.3);o.frequency.exponentialRampToValueAtTime(620,t+1.2);o.frequency.exponentialRampToValueAtTime(380,t+1.45);
+   f.type='bandpass';f.frequency.value=1300;f.Q.value=.9;
+   lfo.frequency.value=24;am.gain.value=.75;lg.gain.value=.25;
+   env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(.4,t+.07);env.gain.setValueAtTime(.4,t+1);env.gain.exponentialRampToValueAtTime(.0001,t+1.5);
+   o.start(t);lfo.start(t);vib.start(t);o.stop(t+1.55);lfo.stop(t+1.55);vib.stop(t+1.55);
+  }
+ }catch(e){}
+}
+
+// ================= OMA HEVONEN =================
+const COATS=[['Musta','#2f2a2a'],['Ruunikko','#7a4527'],['Rautias','#c0602d'],['Voikko','#e6bd6a'],['Hallakko','#b9a27a'],['Kimo','#b8b8bd'],['Valkoinen','#f7f5ef'],['Pinkki','#ff8fc8'],['Sininen','#6fb3ff'],['Violetti','#b48cff'],['Minttu','#7ed6b4'],['Kulta','#ffcf3f']];
+const MANES=[['Musta','#141010'],['Ruskea','#4a2a12'],['Vaalea','#fff2cc'],['Valkoinen','#f2f2f2'],['Punainen','#a83a12'],['Pinkki','#e0359a'],['Sininen','#1e5fbf'],['Violetti','#5d32b8'],['Sateenkaari','#ff9a3c']];
+const MARKS=[['','Ei merkkiä'],['star','Tähti'],['blaze','Läsi'],['snip','Pilkku'],['gold','Kultatähti']];
+function designer(editId){
+ leave();st=null;hideOverlay();showView('screen');
+ const ex=editId?(save.my||[]).find(x=>x.id===editId):null;
+ const d=ex?Object.assign({},ex):{id:'my'+Date.now(),n:'',c:COATS[2][1],m:MANES[2][1],mark:'star',sex:'tamma'};
+ setHead(ex?'Muokkaa hevosta':'Oma hevonen ✏️',carrotPill());
+ const sw=(list,key)=>'<div class="sw">'+list.map(([n,c])=>'<button data-k="'+key+'" data-v="'+c+'" title="'+n+'" style="background:'+c+'"'+(d[key]===c?' class="sel"':'')+'></button>').join('')+'</div>';
+ $('screen').innerHTML='<div class="designer"><div class="dprev" id="dprev"></div>'+
+  '<input class="nameinp" id="dname" maxlength="12" placeholder="Hevosen nimi" value="'+esc(d.n)+'">'+
+  '<div class="dlabel">🎨 Väri</div>'+sw(COATS,'c')+'<div class="dlabel">💇 Harja</div>'+sw(MANES,'m')+
+  '<div class="dlabel">⭐ Merkki</div><div class="opts">'+MARKS.map(([v,n])=>'<button class="opt'+(d.mark===v?' sel':'')+'" data-mk="'+v+'">'+n+'</button>').join('')+'</div>'+
+  '<div class="dlabel">🐴 Hevonen on</div><div class="opts"><button class="opt'+(d.sex==='tamma'?' sel':'')+'" data-sx="tamma">👧 Tamma</button><button class="opt'+(d.sex!=='tamma'?' sel':'')+'" data-sx="ruuna">👦 Ruuna</button></div>'+
+  '<button class="big" id="dsave">'+(ex?'💾 Tallenna':'🏠 Muuta talliin!')+'</button><div class="row"><button class="opt" id="dcancel">◀ Peruuta</button></div></div>';
+ const prev=()=>{$('dprev').innerHTML=img(Object.assign({custom:true},d));};prev();
+ $('dname').oninput=e=>{d.n=esc(e.target.value).slice(0,12);};
+ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{d[b.dataset.k]=b.dataset.v;document.querySelectorAll('[data-k="'+b.dataset.k+'"]').forEach(x=>x.classList.toggle('sel',x===b));tone(600,.05);prev();});
+ document.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{d.mark=b.dataset.mk;document.querySelectorAll('[data-mk]').forEach(x=>x.classList.toggle('sel',x===b));tone(650,.05);prev();});
+ document.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{d.sex=b.dataset.sx;document.querySelectorAll('[data-sx]').forEach(x=>x.classList.toggle('sel',x===b));});
+ $('dsave').onclick=()=>{d.n=esc($('dname').value).trim().slice(0,12);if(!d.n){toast('Anna hevoselle nimi! ✏️');$('dname').focus();sNope();return;}
+  d.k=(COATS.find(x=>x[1]===d.c)||['?'])[0].toLowerCase()+', harja '+(MANES.find(x=>x[1]===d.m)||['?'])[0].toLowerCase();d.y=new Date().getFullYear();d.h='';
+  save.my=save.my||[];const i=save.my.findIndex(x=>x.id===d.id);if(i>=0)save.my[i]=d;else save.my.push(d);persist();
+  horseSound('whinny');confetti();
+  showOverlay('<h2>'+(ex?'Tallennettu!':'Tervetuloa talliin!')+'</h2><div class="prize">'+img(Object.assign({custom:true},d))+'</div><p><b style="font-size:26px">'+d.n+'</b><br>'+d.k+'</p><button class="big" id="care">🪮 Hoida</button><div class="row"><button class="opt" id="stab">🐴 Talli</button><button class="opt" id="tomenu">🏠 Valikko</button></div>','end');
+  $('care').onclick=()=>{hideOverlay();careHorse(findHorse(d.id));};$('stab').onclick=()=>{home();stable();};$('tomenu').onclick=home;};
+ $('dcancel').onclick=home;
+}
+function myDetail(id){
+ const h=findHorse(id);if(!h)return stable();horseSound('nicker');
+ showOverlay('<div class="prize">'+img(h)+'</div><h2>'+h.n+'</h2><div class="info">✏️ <b>Suunnittelit itse</b><br>🐴 '+h.sex+', '+h.k+(save.rides&&save.rides[h.id]?'<br>🏇 '+save.rides[h.id]+' ratsastustuntia':'')+'</div><br><button class="big" id="care">🪮 Hoida</button><div class="row"><button class="opt" id="edit">✏️ Muokkaa</button><button class="opt" id="del">🗑️ Poista</button><button class="opt" id="back">◀ Talliin</button></div>','sub');
+ $('care').onclick=()=>{hideOverlay();careHorse(h);};$('edit').onclick=()=>designer(id);$('back').onclick=stable;
+ $('del').onclick=()=>{const b=$('del');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Varmasti? 🗑️';return;}save.my=save.my.filter(x=>x.id!==id);delete save.care[id];if(save.fav===id)save.fav=null;persist();stable();};
+}
+
+// ================= RATSASTUSTUNTI =================
+let ls=null;
+function bodyColors(h){
+ if(h.custom)return {coat:h.c,mane:h.m};
+ const k=h.k||'';
+ if(/tummanruunikko/.test(k))return {coat:'#4a2e1e',mane:'#141010'};
+ if(/ruunikko/.test(k))return {coat:'#7a4527',mane:'#141010'};
+ if(/mustavalkoinen/.test(k))return {coat:'#2f2a2a',mane:'#eeeeee'};
+ if(/kirjava/.test(k))return {coat:'#8a5a3a',mane:'#f2f2f2'};
+ if(/rautias/.test(k))return {coat:'#c0602d',mane:/vaalea/.test(k)?'#f3e2b0':'#8a3a14'};
+ if(/hallakko/.test(k))return {coat:'#b9a27a',mane:'#1a1a1a'};
+ if(/kimo|valkoinen|vaalea/.test(k))return {coat:'#ecebe6',mane:'#d0cfca'};
+ return {};
+}
+function lessonMenu(){
+ const hs=allMyHorses();const R=save.rides||{};
+ showOverlay('<h2>🏇 Ratsastustunti</h2><p>Hae hevonen, harjaa, varusta ja ratsasta! Valitse tämän päivän hevonen:</p><div class="stable">'+hs.map(h=>'<button class="stall" data-h="'+h.id+'">'+img(h)+'<b>'+h.n+'</b><small>'+(R[h.id]?'🏇 '+R[h.id]:'&nbsp;')+'</small></button>').join('')+'</div><div class="row"><button class="opt" id="back">◀ Takaisin</button></div>','sub');
+ document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>startLesson(findHorse(b.dataset.h)));
+ $('back').onclick=menu;
+}
+const LS=['🏠','🪮','🏇','🎠','🛁','🏆'];
+function lsHead(){setHead('Ratsastustunti','<span class="pill">'+(ls.step+1)+'/6</span>');}
+function lsBar(){return '<div class="lsteps">'+LS.map((e,i)=>'<span class="'+(i<ls.step?'done':i===ls.step?'on':'')+'">'+e+'</span>').join('')+'</div>';}
+function startLesson(h){
+ leave();st=null;hideOverlay();showView('screen');
+ ls={h,step:0,miss:0};cleanup=()=>{if(gt){clearInterval(gt.iv);gt.to.forEach(clearTimeout);}gt=null;tk=null;ls=null;};
+ lessonStep();
+}
+function lsNext(){if(!ls)return;ls.step++;lessonStep();}
+function lessonStep(){
+ if(!ls)return;const h=ls.h;lsHead();const sc=$('screen');
+ if(ls.step===0){
+  sc.innerHTML=lsBar()+'<div class="tackhorse">'+img(h)+'</div><div class="cname">'+h.n+'</div><div class="teacher">Tervetuloa tunnille! Tänään hevosesi on '+h.n+'. Hae se karsinasta ja harjaa ensin.</div><button class="big" id="lgo">Mennään! ▶</button>';
+  horseSound('nicker');$('lgo').onclick=lsNext;
+ }else if(ls.step===1){
+  sc.innerHTML=lsBar()+'<div class="teacher">Harjaa kaikki likatäplät pois sormella, ettei satula hankaa!</div><div class="cstage" id="stage">'+img(h)+'<div class="brushc" id="brushc">🪮</div></div>';
+  const stage=$('stage'),bc=$('brushc');
+  for(let i=0;i<6;i++){const d=document.createElement('div');d.className='dirt';d.style.left=(8+Math.random()*70)+'%';d.style.top=(12+Math.random()*68)+'%';stage.appendChild(d);}
+  let down=false;
+  const brush=ev=>{const r=stage.getBoundingClientRect();bc.style.left=(ev.clientX-r.left)+'px';bc.style.top=(ev.clientY-r.top)+'px';bc.style.display='block';
+   stage.querySelectorAll('.dirt:not(.gone)').forEach(d=>{const b=d.getBoundingClientRect();if(Math.hypot(ev.clientX-b.left-b.width/2,ev.clientY-b.top-b.height/2)<b.width*.7){d.classList.add('gone');tone(900+Math.random()*300,.05,'triangle',.05);}});
+   if(!stage.querySelector('.dirt:not(.gone)')&&!ls.brushed){ls.brushed=true;bc.style.display='none';sMatch();toast('✨ '+h.n+' on puhdas!');setTimeout(lsNext,1100);}};
+  stage.onpointerdown=ev=>{down=true;try{stage.setPointerCapture(ev.pointerId)}catch(e){}brush(ev);};
+  stage.onpointermove=ev=>{if(down)brush(ev);};
+  stage.onpointerup=stage.onpointercancel=()=>{down=false;bc.style.display='none';};
+ }else if(ls.step===2){
+  startTack('on',{h,keep:true,onDone:m=>{if(!ls)return;ls.miss+=m;lsNext();}});lsHead();
+  $('screen').insertAdjacentHTML('afterbegin',lsBar());
+ }else if(ls.step===3){
+  const cmds=['walk','trot','walk','canter','trot','halt'];ls.ride={cmds,i:0,lock:false};
+  const SAY={walk:'Lähdetään käyntiin! Pohkeet kevyesti kylkiin.',trot:'Nyt ravia! Muista kevyttää.',canter:'Laukka! Istu syvälle satulaan.',halt:'Ja seis! Hoo…'};
+  ls.say=SAY;
+  sc.innerHTML=lsBar()+'<div class="teacher" id="tsay"></div><div class="gstage" id="gstage"><div class="ground"></div>'+horseBody(Object.assign({rider:true},bodyColors(h)))+'</div><div class="beats" id="beats"></div><div class="gbtns" id="gbtns">'+
+   ['walk','trot','canter'].map(k=>'<button class="act" data-g="'+k+'"><span class="e">'+GAITS[k].e+'</span>'+GAITS[k].n+'</button>').join('')+'<button class="act" data-g="halt"><span class="e">✋</span>Seis</button></div>';
+  gt={iv:null,to:[],mode:'lesson'};
+  const ask=()=>{ls.ride.lock=false;$('tsay').textContent=SAY[cmds[ls.ride.i]];};ask();
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{
+   if(!ls||ls.ride.lock)return;const want=cmds[ls.ride.i];const g=b.dataset.g;
+   if(g!==want){ls.miss++;sNope();$('tsay').textContent='Hups! Kuuntele opettajaa: '+SAY[want];return;}
+   ls.ride.lock=true;sMatch();setGait(g==='halt'?null:g);$('tsay').textContent=rnd(['👍 Hienoa!','👏 Juuri noin!','⭐ Upeaa!','😊 Hyvä!']);
+   const me=ls;setTimeout(()=>{if(ls!==me)return;ls.ride.i++;if(ls.ride.i<cmds.length)ask();else{setGait(null);horseSound('snort');$('tsay').textContent='Hieno ratsastus! Nyt hevonen hoidetaan.';setTimeout(()=>{if(ls===me)lsNext();},1600);}},2600);
+  });
+ }else if(ls.step===4){
+  if(gt){clearInterval(gt.iv);gt.to.forEach(clearTimeout);gt=null;}
+  startTack('off',{h,keep:true,onDone:m=>{if(!ls)return;ls.miss+=m;lsNext();}});lsHead();
+  $('screen').insertAdjacentHTML('afterbegin',lsBar());
+ }else{
+  save.rides=save.rides||{};save.rides[h.id]=(save.rides[h.id]||0)+1;save.lessons=(save.lessons||0)+1;
+  const c=careOf(h);c.joy=100;c.clean=Math.max(c.clean,90);const gain=ls.miss===0?10:6;save.carrots+=gain;persist();
+  horseSound('whinny');sWin();confetti();
+  const stars=ls.miss===0?3:ls.miss<=3?2:1;
+  sc.innerHTML=lsBar();
+  showOverlay('<h2>Tunti ohi! 🏆</h2><div class="prize">'+img(h)+'</div><div class="stars">'+starStr(stars)+'</div><p><b>'+h.n+'</b> kiittää! 💖<br>Yhteisiä ratsastustunteja: <b>'+save.rides[h.id]+'</b><br>+'+gain+' 🥕</p><button class="big" id="again">Uusi tunti</button><div class="row"><button class="opt" id="tomenu">🏠 Valikko</button></div>','end');
+  $('again').onclick=lessonMenu;$('tomenu').onclick=home;
+ }
+}
+
+
+// ================= TALLIN SÄÄNNÖT =================
+const SAFETY=[
+ ['Saako hevosen taakse kävellä läheltä?',['Ei, hevonen voi säikähtää ja potkaista','Saa, jos on kiire','Saa, jos juoksee nopeasti'],'Kierrä hevonen kaukaa, tai pidä käsi hevosen lautasella ja puhu sille, niin se tietää missä olet.'],
+ ['Mitä ratsastajalla pitää aina olla päässä?',['Kypärä','Pipo','Lippalakki'],'Kypärä suojaa päätä, jos putoaa. Se on päässä aina, kun ratsastetaan.'],
+ ['Miten hevosta lähestytään?',['Rauhallisesti viistosti edestä ja jutellen','Juosten takaa','Hiipien ihan hiljaa'],'Hevonen näkee huonosti suoraan eteen ja taakse. Juttele, niin se kuulee sinun tulevan.'],
+ ['Saako tallissa juosta ja kiljua?',['Ei, hevoset säikähtävät','Saa, se on hauskaa','Saa, jos hevoset nukkuvat'],'Tallissa kävellään ja puhutaan rauhallisesti.'],
+ ['Miten herkku annetaan hevoselle?',['Kämmen auki ja sormet suorina','Sormilla nipistäen','Heittämällä naamaan'],'Kun kämmen on auki, hevonen ei vahingossa näykkää sormia.'],
+ ['Millaiset kengät tallilla kannattaa olla?',['Tukevat kengät tai saappaat','Sandaalit','Ei mitään, paljain jaloin'],'Hevonen on painava, ja jos se astuu varpaille, tukeva kenkä suojaa.'],
+ ['Saako riimunnarun kiertää käden ympärille?',['Ei, käsi voi jäädä kiinni','Saa, silloin ote pitää','Saa, jos kiertää monta kertaa'],'Jos hevonen säikähtää ja lähtee, kiertynyt naru voi vetää mukaansa. Pidä naru väljästi kädessä.'],
+ ['Kummalla puolella hevosta yleensä kuljetaan taluttaessa?',['Vasemmalla puolella lavan kohdalla','Suoraan hevosen edessä','Hevosen takana'],'Vasemmalla, hevosen olan vieressä. Silloin näet hevosen ja se näkee sinut.'],
+ ['Mitä teet, jos hevonen säikähtää?',['Pysyn rauhallisena ja puhun rauhoittavasti','Kiljun kovaa','Juoksen hevosen taakse'],'Rauhallinen ääni rauhoittaa hevosta. Kutsu aikuinen apuun.'],
+ ['Saako hevoselle antaa omia eväitä, kuten karkkia tai leipää?',['Ei, vain luvalla esimerkiksi porkkanaa','Saa, hevoset rakastavat karkkia','Saa, kaikki ruoka käy'],'Väärä ruoka voi tehdä hevosen kipeäksi. Kysy aina tallilta.'],
+ ['Mitä tarkoittaa, jos hevosen korvat ovat luimussa tiukasti taaksepäin?',['Hevonen on vihainen, pysy kauempana','Hevonen on iloinen','Hevonen nukkuu'],'Luimussa olevat korvat ovat varoitus. Iloisen hevosen korvat ovat pystyssä ja liikkuvat.'],
+ ['Saako hevosen karsinaan mennä yksin ilman lupaa?',['Ei, aina aikuisen luvalla','Saa milloin vain','Saa, jos hevonen syö'],'Kysy aina aikuiselta ennen kuin menet karsinaan.'],
+ ['Mitä teet karsinan ovelle tai portille, kun lähdet?',['Suljen sen aina huolellisesti','Jätän auki','Jätän vähän raolleen'],'Muuten hevonen voi karata ja satuttaa itsensä.'],
+ ['Missä on turvallisinta seistä hevosta harjatessa?',['Hevosen vieressä kyljen kohdalla','Suoraan hevosen takana','Hevosen jalkojen alla'],'Kyljen vieressä hevonen näkee sinut, etkä ole potkun tiellä.'],
+ ['Kun ratsastat toisen hevosen perässä, kuinka iso väli pidetään?',['Vähintään yhden hevosen mitta','Ihan kiinni edessä olevassa','Ei väliä'],'Jos väli on liian pieni, edessä oleva hevonen voi potkaista.'],
+ ['Saako hevosen lähellä rapistella muovipussia?',['Ei, hevonen voi pelästyä','Saa, se on hauska ääni','Saa, jos heiluttaa kovaa'],'Hevoset ovat saaliseläimiä ja säikähtävät helposti outoja ääniä.']
+];
+
+// ================= MATIKKAPELIT =================
+const SHOPI=[['🥕','Porkkana',2],['🍎','Omena',3],['🍬','Herkkupala',1],['🌾','Heinäpaali',5],['🥣','Kaura',6],['🪮','Harja',7],['🏵️','Ruusuke',4],['🔗','Riimu',9],['🧥','Loimi',12],['🧽','Sieni',4]];
+const FEEDI=[['🥕','porkkanaa'],['🍎','omenaa'],['🌾','heinäkasaa'],['🍬','herkkua']];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function numOpts(ans,max){const set=new Set([ans]);const cand=[ans+1,ans-1,ans+2,ans-2,ans+10,ans-10,ans+3,ans+5].filter(x=>x>=0&&x!==ans);shuffle(cand);for(const c of cand){if(set.size>=4)break;set.add(c);}while(set.size<4)set.add(ans+set.size+3);return shuffle([...set]);}
+function itemHTML(it,qty){return '<div class="mitem"><span class="e">'+it[0].repeat(qty||1)+'</span><b>'+it[1]+'</b><span class="pr">'+it[2]+' 🥕</span></div>';}
+function shopQ(lvl){
+ const pick=n=>shuffle(SHOPI.filter(x=>lvl>=2||x[2]<=7).slice()).slice(0,n);
+ if(lvl===0){const [it]=pick(1);const have=ri(it[2]+1,10);return {vis:'<div class="wallet">👛 Sinulla on '+have+' 🥕</div><div class="mvis">'+itemHTML(it)+'</div>',q:'Ostat: '+it[1].toLowerCase()+'. Paljonko porkkanoita jää?',a:have-it[2],ex:have+' − '+it[2]+' = '+(have-it[2])};}
+ if(lvl===1){if(Math.random()<.5){const [a,b]=pick(2);return {vis:'<div class="mvis">'+itemHTML(a)+itemHTML(b)+'</div>',q:'Paljonko nämä maksavat yhteensä?',a:a[2]+b[2],ex:a[2]+' + '+b[2]+' = '+(a[2]+b[2])};}
+  const [it]=pick(1);const have=ri(it[2]+3,20);return {vis:'<div class="wallet">👛 Sinulla on '+have+' 🥕</div><div class="mvis">'+itemHTML(it)+'</div>',q:'Ostat: '+it[1].toLowerCase()+'. Paljonko jää?',a:have-it[2],ex:have+' − '+it[2]+' = '+(have-it[2])};}
+ if(lvl===2){const [a,b]=pick(2);const sum=a[2]+b[2];const pay=sum<=10?(Math.random()<.5?10:20):sum<=20?20:30;return {vis:'<div class="mvis">'+itemHTML(a)+itemHTML(b)+'</div><div class="wallet">💰 Maksat '+pay+' 🥕</div>',q:'Paljonko saat vaihtorahaa takaisin?',a:pay-sum,ex:a[2]+' + '+b[2]+' = '+sum+', ja '+pay+' − '+sum+' = '+(pay-sum)};}
+ if(Math.random()<.5){const it=shuffle(SHOPI.filter(x=>x[2]>=2&&x[2]<=6).slice())[0];const n=ri(2,5);const have=it[2]*n;return {vis:'<div class="wallet">👛 Sinulla on '+have+' 🥕</div><div class="mvis">'+itemHTML(it)+'</div>',q:'Montako '+(it[1]==='Porkkana'?'porkkanaa':it[1].toLowerCase()+'a')+' voit ostaa?',a:n,ex:have+' : '+it[2]+' = '+n};}
+ const it=shuffle(SHOPI.filter(x=>x[2]<=6).slice())[0];const n=ri(2,4);const pay=it[2]*n<=20?20:50;return {vis:'<div class="mvis">'+itemHTML(it,n)+'</div><div class="wallet">💰 Maksat '+pay+' 🥕</div>',q:'Ostat '+n+' kpl. Paljonko saat takaisin?',a:pay-it[2]*n,ex:n+' × '+it[2]+' = '+(it[2]*n)+', ja '+pay+' − '+(it[2]*n)+' = '+(pay-it[2]*n)};
+}
+function feedQ(lvl){
+ const hs=shuffle(allMyHorses().slice());const F=rnd(FEEDI);
+ const fh=(h,k,show)=>'<div class="fh">'+img(h)+'<b>'+h.n+'</b><div class="fd">'+(show?F[0].repeat(k):'❓')+'</div></div>';
+ if(lvl===0){const a=ri(1,6),b=ri(1,6);return {vis:'<div class="mvis">'+fh(hs[0],a,true)+fh(hs[1],b,true)+'</div>',q:hs[0].n+' syö '+a+' ja '+hs[1].n+' '+b+' '+F[1]+'. Montako yhteensä?',a:a+b,ex:a+' + '+b+' = '+(a+b)};}
+ if(lvl===1){const n=ri(2,4),k=ri(2,4);return {vis:'<div class="mvis">'+hs.slice(0,n).map(h=>fh(h,k,true)).join('')+'</div>',q:'Jokainen hevonen syö '+k+' '+F[1]+'. Montako tarvitaan '+n+' hevoselle?',a:n*k,ex:n+' × '+k+' = '+(n*k)};}
+ if(lvl===2){const n=ri(3,6),k=ri(2,6);return {vis:'<div class="mvis">'+hs.slice(0,Math.min(n,6)).map(h=>fh(h,k,false)).join('')+'</div>',q:'Tallissa on '+n+' hevosta. Jokainen saa '+k+' '+F[1]+'. Montako tarvitaan yhteensä?',a:n*k,ex:n+' × '+k+' = '+(n*k)};}
+ const n=ri(2,5),k=ri(2,5);return {vis:'<div class="mvis">'+hs.slice(0,n).map(h=>fh(h,0,false)).join('')+'</div><div class="wallet">'+F[0]+' × '+(n*k)+'</div>',q:(n*k)+' '+F[1]+' jaetaan tasan '+n+' hevoselle. Montako kukin saa?',a:k,ex:(n*k)+' : '+n+' = '+k};
+}
+let mt=null;
+function startMath(kind){
+ leave();st=null;hideOverlay();showView('screen');
+ mt={kind,i:0,score:0,lvl:0,streak:0,top:0,lock:false};cleanup=()=>{mt=null};mathQ();
+}
+function mathQ(){
+ const q=mt.kind==='shop'?shopQ(mt.lvl):feedQ(mt.lvl);mt.q=q;mt.lock=false;
+ setHead(mt.kind==='shop'?'Hevoskauppa 🛒':'Ruokintalaskut 🥕','<span class="pill lvlpill">Taso '+(mt.lvl+1)+'</span><span class="pill">'+(mt.i+1)+'/10</span>');
+ $('screen').innerHTML='<div class="qbar"><i style="width:'+(mt.i*10)+'%"></i></div>'+q.vis+'<div class="qtxt">'+q.q+'</div><div class="qopts two">'+numOpts(q.a).map(v=>'<button class="qo num" data-v="'+v+'">'+v+'</button>').join('')+'</div><div class="expl" id="expl"></div>';
+ document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>mathAns(+b.dataset.v,b));
+}
+function mathAns(v,btn){
+ if(!mt||mt.lock)return;mt.lock=true;const ok=v===mt.q.a;
+ document.querySelectorAll('[data-v]').forEach(b=>{if(+b.dataset.v===mt.q.a)b.classList.add('ok');});
+ if(ok){mt.score++;mt.streak++;sMatch();$('expl').textContent='✅ Oikein! '+mt.q.ex;}
+ else{btn.classList.add('bad');mt.streak=0;sNope();$('expl').textContent='❌ '+mt.q.ex;}
+ let up=false;if(ok&&mt.streak>=2&&mt.lvl<3){mt.lvl++;mt.streak=0;up=true;}else if(!ok&&mt.lvl>0&&Math.random()<.5)mt.lvl--;
+ mt.top=Math.max(mt.top,mt.lvl+1);
+ const me=mt;setTimeout(()=>{if(mt!==me)return;if(up)toast('⬆️ Taso '+(mt.lvl+1)+'!');mt.i++;if(mt.i<10)mathQ();else mathEnd();},ok?1700:3000);
+}
+function mathEnd(){
+ const s=mt.score,kind=mt.kind,stars=s>=9?3:s>=7?2:s>=4?1:0,gain=Math.ceil(s/2)+mt.top-1;
+ save.mathBest=save.mathBest||{};const rec=mt.top>(save.mathBest[kind]||0);if(rec)save.mathBest[kind]=mt.top;save.carrots+=gain;persist();
+ if(stars>=2){sWin();confetti();}
+ showOverlay('<h2>'+(stars===3?'Laskuneroa! 🎉':stars===2?'Hienoa! 😊':'Hyvä yritys! 💪')+'</h2><div class="stars">'+starStr(stars)+'</div><p><b>'+s+' / 10</b> oikein<br>Pääsit tasolle <b>'+mt.top+'</b>/4'+(rec?' 🏅':'')+'<br>+'+gain+' 🥕</p><button class="big" id="again">Uudestaan</button><div class="row"><button class="opt" id="tomenu">🏠 Valikko</button></div>','end');
+ $('again').onclick=()=>startMath(kind);$('tomenu').onclick=home;
 }
 
 $('menuBtn').onclick=home;
