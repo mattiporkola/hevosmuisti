@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7b4fd6">
 <title>Hevospeli 🐴</title>
+<!-- Hevosten kuvat ja tiedot: Ankkurilahden Ratsutila, https://alr.fi/hevoset/ (kuvaaja Essi Kura). Kuvien oikeudet kuuluvat niiden omistajille. -->
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;min-height:100%}
@@ -171,6 +172,7 @@ h1{margin:0;font-size:clamp(18px,5vw,28px);color:#6a3fc2;text-shadow:0 2px 0 #ff
 .fh b{font-size:13px}
 .qo.num{font-size:30px;padding:14px 6px}
 .lvlpill{background:#7b4fd6;color:#fff}
+.credit{font-size:12px;opacity:.75;text-align:center;margin:10px 4px 0;line-height:1.35}
 </style>
 </head>
 <body>
@@ -299,7 +301,8 @@ function menu(){
    t('m6','linear-gradient(#d9b07a,#a8763a)','🐴','Talli',owned()+'/'+HORSES.length+' hevosta')+
   '</div>'+
   '<div class="row"><button class="opt" id="duo">🙂🙂 Kaksinpeli</button><button class="opt" id="snd">'+(soundOn?'🔊 Äänet':'🔇 Ei ääniä')+'</button></div>'+
-  (st&&st.found<st.pairs&&$('board').style.display!=='none'?'<div class="row"><button class="opt" id="cont">▶ Jatka peliä</button></div>':''),'hub');
+  (st&&st.found<st.pairs&&$('board').style.display!=='none'?'<div class="row"><button class="opt" id="cont">▶ Jatka peliä</button></div>':'')+
+  '<p class="credit">📷 Hevosten kuvat ja tiedot: <b>Ankkurilahden Ratsutila</b> (alr.fi), kuvaaja Essi Kura. Kiitos! 💜</p>','hub');
  $('m1').onclick=()=>levelMenu('mem');$('m2').onclick=()=>levelMenu('name');
  $('m3').onclick=()=>startQuiz('who');$('m4').onclick=()=>startQuiz('fact');
  $('m5').onclick=careSelect;$('m7').onclick=()=>puzzleMenu();$('m8').onclick=partsMenu;$('m9').onclick=gaitsMenu;$('m10').onclick=tackMenu;$('m11').onclick=lessonMenu;$('m13').onclick=()=>startQuiz('safe');$('m14').onclick=()=>startMath('shop');$('m15').onclick=()=>startMath('feed');$('m12').onclick=()=>designer();$('m6').onclick=stable;$('duo').onclick=duoMenu;
