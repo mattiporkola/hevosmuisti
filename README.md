@@ -13,6 +13,12 @@ Muistipeli Ankkurilahden Ratsutilan hevosista (8-vuotiaalle).
 - Tallin säännöt -visa (turvallisuus)
 - Hevoskauppa (vaihtorahat) ja Ruokintalaskut (kerto/jako), mukautuva vaikeus 4 tasoa
 - Kaksinpeli vuorotellen
-- Hevosten tiedot ja kuvat: https://alr.fi/hevoset/ (kuvat tallin/valokuvaajan, vain yksityiskäyttöön)
 
-Yksityinen repo. Android-sovellus tehdään myöhemmin.
+## Kuvat ja hevosten tiedot
+
+Hevosten kuvat ja tiedot ovat **Ankkurilahden Ratsutilan** (https://alr.fi/hevoset/) omaisuutta, kuvaaja Essi Kura. Kuvien oikeudet kuuluvat omistajilleen, eikä niitä saa käyttää muualla ilman lupaa. Kiitos tallille! 💜
+
+## Pelaa
+
+- Selaimessa: https://mattiporkola.github.io/hevosmuisti/
+- Android: APK rakentuu GitHub Actionsissa (`.github/workflows/android.yml`).
