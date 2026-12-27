@@ -16,7 +16,7 @@ Muistipeli Ankkurilahden Ratsutilan hevosista (8-vuotiaalle).
 
 ## Kuvat ja hevosten tiedot
 
-Hevosten kuvat ja tiedot ovat **Ankkurilahden Ratsutilan** (https://alr.fi/hevoset/) omaisuutta, kuvaaja Essi Kura. Kuvien oikeudet kuuluvat omistajilleen, eikä niitä saa käyttää muualla ilman lupaa. Kiitos tallille! 💜
+Hevosten kuvat ja tiedot ovat **Ankkurilahden Ratsutilan** (https://alr.fi/hevoset/) omaisuutta, kuvaaja Essi Kura. Pelissä on myös tallin logo (img/alr-logo.jpg). Kuvien oikeudet kuuluvat omistajilleen, eikä niitä saa käyttää muualla ilman lupaa. Kiitos tallille! 💜
 
 ## Pelaa
 
