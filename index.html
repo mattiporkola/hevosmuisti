@@ -184,6 +184,31 @@ h1{margin:0;font-size:clamp(18px,5vw,28px);color:#6a3fc2;text-shadow:0 2px 0 #ff
 .hfhorse{width:100%;display:flex;justify-content:center}
 .hfhorse .hsvg{width:min(92vw,430px)}
 .hl-lf .leg.lf path:first-child,.hl-lh .leg.lh path:first-child,.hl-lf2 .leg.lf2 path:first-child,.hl-lh2 .leg.lh2 path:first-child{fill:#ff8fc4;animation:glow 1s infinite}
+.fdgame{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.fdrec{background:#fffbea;border:3px dashed #e0b44c;border-radius:16px;padding:6px 10px;width:100%;text-align:left;box-shadow:0 2px 6px #0002}
+.fdhead{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.fdhead img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 2px 5px #0003;flex:none}
+.fdhead b{font-size:18px;color:#6a3fc2;display:block}
+.fdhead small{font-size:12px;opacity:.75}
+.fdline{display:flex;align-items:center;gap:6px;font-size:14px;padding:1px 0;border-bottom:1px dotted #e0c98a}
+.fdline b{min-width:56px}
+.fdline small{margin-left:auto;font-size:12px;opacity:.8;text-align:right}
+.fdline.ok{color:#2e7d32}.fdline.bad{color:#c62828}
+.fdline svg{width:22px;height:24px;flex:none}
+.fdwi{width:22px;text-align:center;flex:none}
+.fdbox{width:min(38vw,150px);touch-action:none;cursor:grab}.fdbox.big{width:min(64vw,250px)}
+.fdbox svg{width:100%;height:auto;display:block}
+.fdbar{width:100%;max-width:300px;height:14px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:inset 0 1px 3px #0003;display:none}
+.fdbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb74d,#ff7043);transition:width .1s}
+.fdtools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
+.fdtool{border:3px solid #fff;background:#fff;border-radius:14px;padding:4px 2px;font:inherit;font-weight:bold;font-size:12px;color:#3a2a5c;cursor:pointer;box-shadow:0 2px 5px #0002}
+.fdtool svg{width:28px;height:28px;display:block;margin:0 auto}
+.fdtool.sel{border-color:#ff4f9a;background:#ffe3f0;transform:scale(1.05)}
+.fdtool small{display:block;font-weight:normal;font-size:11px}
+.fdshelf{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
+.fdsack{border:3px solid #fff;background:#fff;border-radius:14px;padding:4px 2px;font:inherit;font-weight:bold;font-size:12px;color:#3a2a5c;cursor:pointer;box-shadow:0 2px 5px #0002;line-height:1.15;hyphens:manual;overflow-wrap:anywhere}
+.fdsack svg{width:30px;height:34px;display:block;margin:0 auto 1px}
+.fdsack:active{translate:0 2px}
 </style>
 </head>
 <body>
@@ -285,7 +310,7 @@ function pause(){if(st&&st.timer){clearInterval(st.timer);st.timer=null;}}
 
 // ================= PÄÄVALIKKO =================
 function menu(){
- pause();if(gt||ls||hf)leave();
+ pause();if(gt||ls||hf||fd)leave();
  const memNext=Math.min(save.unlocked,LEVELS.length), nNext=Math.min(save.nUnlocked,NLEVELS.length);
  const demo=shuffle(ownedHorses().slice()).slice(0,5).map(img).join('');
  const t=(id,bg,e,n,s)=>'<button class="tile" id="'+id+'" style="background:'+bg+'"><span class="e">'+e+'</span>'+n+'<small>'+s+'</small></button>';
@@ -309,6 +334,7 @@ function menu(){
    t('m11','linear-gradient(#ff8f8f,#e04848)','🏇','Ratsastustunti',(save.lessons?save.lessons+' tuntia':'Tarina tallilla'))+
    t('m12','linear-gradient(#b9a2ff,#6a3fc2)','✏️','Oma hevonen',(save.my&&save.my.length?save.my.length+' omaa':'Suunnittele'))+
    t('m17','linear-gradient(#bcaaa4,#6d4c41)','🧼','Kavioiden puhdistus',save.hoofs?save.hoofs+' kertaa':'Kaviokoukku')+
+    t('m16','linear-gradient(#ffcc80,#ef6c00)','🪣','Rehujen laitto',save.feeds?save.feeds+' rehua tehty':'Mittaa ja sekoita')+
     t('m5','linear-gradient(#8fdc7e,#3c9e3c)','🪮','Hoitotalli','Ruoki ja harjaa')+
    t('m6','linear-gradient(#d9b07a,#a8763a)','🐴','Talli',owned()+'/'+HORSES.length+' hevosta')+
   '</div>'+
@@ -317,7 +343,7 @@ function menu(){
   '<p class="credit">📷 Hevosten kuvat ja tiedot: <b>Ankkurilahden Ratsutila</b> (alr.fi), kuvaaja Essi Kura. Kiitos! 💜</p>','hub');
  $('m1').onclick=()=>levelMenu('mem');$('m2').onclick=()=>levelMenu('name');
  $('m3').onclick=()=>startQuiz('who');$('m4').onclick=()=>startQuiz('fact');
- $('m5').onclick=careSelect;$('m17').onclick=hoofMenu;$('m7').onclick=()=>puzzleMenu();$('m8').onclick=partsMenu;$('m9').onclick=gaitsMenu;$('m10').onclick=tackMenu;$('m11').onclick=lessonMenu;$('m13').onclick=()=>startQuiz('safe');$('m14').onclick=()=>startMath('shop');$('m15').onclick=()=>startMath('feed');$('m12').onclick=()=>designer();$('m6').onclick=stable;$('duo').onclick=duoMenu;
+ $('m5').onclick=careSelect;$('m17').onclick=hoofMenu;$('m16').onclick=fdMenu;$('m7').onclick=()=>puzzleMenu();$('m8').onclick=partsMenu;$('m9').onclick=gaitsMenu;$('m10').onclick=tackMenu;$('m11').onclick=lessonMenu;$('m13').onclick=()=>startQuiz('safe');$('m14').onclick=()=>startMath('shop');$('m15').onclick=()=>startMath('feed');$('m12').onclick=()=>designer();$('m6').onclick=stable;$('duo').onclick=duoMenu;
  $('snd').onclick=()=>{soundOn=!soundOn;persist();menu()};
  if($('cont'))$('cont').onclick=resume;
 }
@@ -1108,6 +1134,187 @@ function hfEnd(){
  showOverlay('<h2>Kaviot puhtaat! 🧼</h2><div class="prize">'+img(h)+'</div><div class="stars">'+starStr(stars)+'</div><p><b>'+h.n+'</b> kiittää!<br>'+(miss===0?'Ei yhtään virhettä!':'Virheitä: '+miss)+(found?'<br>🔍 Löysit kavion ongelman!':'')+'<br>+'+gain+' 🥕</p>'+
   '<div class="info" style="font-size:14px">💡 Kaviot puhdistetaan aina ennen ratsastusta ja sen jälkeen.</div><button class="big" id="hfagain">Uusi hevonen</button><div class="row"><button class="opt" id="tomenu">🏠 Valikko</button></div>','end');
  $('hfagain').onclick=hoofStart;$('tomenu').onclick=home;
+}
+
+// ================= REHUJEN LAITTO =================
+const FD_CAP=3200,FD_MIX='#cdb089',FD_WATER='#8ecbff';
+const FD_TOOLS=[
+ {id:'tl',n:'Teelusikka',u:'tl',ml:5,svg:'<svg viewBox="0 0 40 40"><ellipse cx="13" cy="12" rx="6.5" ry="5" transform="rotate(-35 13 12)" fill="#e6ebef" stroke="#3a2a5c" stroke-width="2"/><path d="M18 16 L34 35" stroke="#3a2a5c" stroke-width="5" stroke-linecap="round"/><path d="M18 16 L34 35" stroke="#e6ebef" stroke-width="2" stroke-linecap="round"/></svg>'},
+ {id:'rkl',n:'Ruokalusikka',u:'rkl',ml:15,svg:'<svg viewBox="0 0 40 40"><ellipse cx="13" cy="12" rx="9" ry="6.5" transform="rotate(-35 13 12)" fill="#e6ebef" stroke="#3a2a5c" stroke-width="2"/><path d="M20 18 L35 36" stroke="#3a2a5c" stroke-width="5" stroke-linecap="round"/><path d="M20 18 L35 36" stroke="#e6ebef" stroke-width="2" stroke-linecap="round"/></svg>'},
+ {id:'dl',n:'Desimitta',u:'dl',ml:100,svg:'<svg viewBox="0 0 40 40"><path d="M8 8 L30 8 L28 34 Q28 37 25 37 L13 37 Q10 37 10 34 Z" fill="#e3f2fd" stroke="#3a2a5c" stroke-width="2" stroke-linejoin="round"/><path d="M30 13 Q38 13 38 20 Q38 27 29 27" fill="none" stroke="#3a2a5c" stroke-width="2.5" stroke-linecap="round"/><path d="M12 15 H17 M12 21 H20 M12 27 H17" stroke="#3a2a5c" stroke-width="1.8" stroke-linecap="round"/></svg>'},
+ {id:'l',n:'Litramitta',u:'l',ml:1000,svg:'<svg viewBox="0 0 40 40"><path d="M5 5 L27 5 L26 35 Q26 38 23 38 L9 38 Q6 38 6 35 Z" fill="#e3f2fd" stroke="#3a2a5c" stroke-width="2" stroke-linejoin="round"/><path d="M27 10 Q36 10 36 19 Q36 28 26.5 28" fill="none" stroke="#3a2a5c" stroke-width="2.5" stroke-linecap="round"/><path d="M8 12 H14 M8 19 H18 M8 26 H14" stroke="#3a2a5c" stroke-width="1.8" stroke-linecap="round"/></svg>'}
+];
+const FEEDS={
+ kaura:{n:'Kaura',p:'kauraa',c:'#d9b25f',swell:0,fact:'Kaura on hevosen perinteinen energiarehu. Sitä annetaan sopivasti hevosen työn mukaan.'},
+ pellava:{n:'Pellavarouhe',p:'pellavarouhetta',c:'#8a5a2b',swell:2,fact:'Pellavarouhe antaa hevoselle hyvää rasvaa. Pellavaa ei anneta raakana, vaan se turvotetaan tai keitetään vedessä.'},
+ pelletti:{n:'Heinäpelletti',p:'heinäpellettiä',c:'#7fa14a',swell:2,fact:'Heinäpelletti on puristettua heinää. Vedessä se turpoaa pehmeäksi puuroksi, jota on helppo syödä.'},
+ leike:{n:'Sokerijuurikas\u00ADleike',p:'sokerijuurikasleikettä',c:'#c9a27a',swell:3,fact:'Sokerijuurikasleike turpoaa vedessä moninkertaiseksi. Se liotetaan aina ennen ruokintaa, ettei kuiva leike jää kurkkuun.'},
+ lese:{n:'Vehnälese',p:'vehnälesettä',c:'#e3c590',swell:1,fact:'Vehnälese on viljan kuorta, ja siinä on paljon kuitua.'},
+ kivennais:{n:'Kivennäis\u00ADrehu',p:'kivennäisrehua',c:'#cfd8e6',swell:0,fact:'Kivennäisrehu antaa hevoselle vitamiineja ja hivenaineita, joita heinästä ei saa tarpeeksi.'},
+ suola:{n:'Suola',p:'suolaa',c:'#f4f4f4',swell:0,fact:'Hevonen tarvitsee suolaa, varsinkin kun se hikoilee. Vettä pitää olla aina tarjolla.'}
+};
+const FD_LEVELS=[
+ {n:'Aamurehu',t:'aamurehu',e:'🌅',sub:'Kaura ja pellavarouhe',items:[['kaura',[200,300,400,500]],['pellava',[15,30,45,60]]]},
+ {n:'Päivän rehu',t:'päivän rehu',e:'☀️',sub:'Neljä ainesta ja vesi',items:[['kaura',[300,400,500,600]],['pelletti',[200,300,400]],['pellava',[30,45,60,100]],['suola',[5,10,15]]]},
+ {n:'Iltapuuro',t:'iltapuuro',e:'🌙',sub:'Kuusi ainesta, leike mukana',items:[['leike',[100,200,300]],['pellava',[45,60,100]],['lese',[200,300,400]],['kaura',[300,400,500]],['kivennais',[30,45,60]],['suola',[5,10,15]]]}
+];
+let fd=null;
+const fdSack=c=>'<svg viewBox="0 0 40 44"><path d="M10 9 Q8 4 14 3 L26 3 Q32 4 30 9 L35 37 Q36 42 30 42 L10 42 Q4 42 5 37 Z" fill="'+c+'" stroke="#3a2a5c" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 7 L28 7" stroke="#3a2a5c" stroke-width="2" stroke-linecap="round"/><rect x="11" y="19" width="18" height="12" rx="3" fill="#fff" opacity=".9"/><circle cx="20" cy="25" r="3.2" fill="'+c+'" stroke="#3a2a5c" stroke-width="1"/></svg>';
+function fdAmt(ml){
+ if(ml>=1000){const l=Math.floor(ml/1000),dl=(ml%1000)/100;return l+' l'+(dl?' '+dl+' dl':'');}
+ if(ml%100===0)return (ml/100)+' dl';
+ if(ml%15===0)return (ml/15)+' rkl';
+ if(ml%5===0)return (ml/5)+' tl';
+ return ml+' ml';
+}
+const fdCnt=c=>['l','dl','rkl','tl'].filter(k=>c[k]).map(k=>c[k]+' '+k).join(' + ');
+function fdLerp(a,b,p){const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16);const m=s=>Math.round(((x>>s)&255)*(1-p)+((y>>s)&255)*p);return '#'+[16,8,0].map(s=>m(s).toString(16).padStart(2,'0')).join('');}
+function fdMake(lv){
+ const items=FD_LEVELS[lv].items.map(([id,opts])=>({id,ml:rnd(opts)}));
+ let w=0;items.forEach(it=>w+=FEEDS[it.id].swell*it.ml);
+ return {items,water:Math.max(200,Math.round(w/100)*100)};
+}
+function fdMenu(){
+ showOverlay('<h2>🪣 Rehujen laitto</h2><p>Tee hevoselle rehu reseptin mukaan: mittaa aineet ämpäriin, lisää vesi, sekoita ja anna turvota.</p><div class="opts" style="flex-direction:column;align-items:stretch">'+
+  FD_LEVELS.map((L,i)=>'<button class="opt" data-fl="'+i+'">'+L.e+' '+L.n+'<small>'+L.sub+(save.feedBest&&save.feedBest[i]?' · '+starStr(save.feedBest[i]):'')+'</small></button>').join('')+
+  '</div><p class="credit">Reseptit ovat pelin esimerkkejä. Oikean hevosen rehun aineet ja määrät sovitaan aina tallin kanssa.</p><div class="row"><button class="opt" id="back">◀ Takaisin</button></div>','sub');
+ document.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>fdStart(+b.dataset.fl));
+ $('back').onclick=menu;
+}
+function fdStart(lv){
+ leave();st=null;hideOverlay();showView('screen');
+ const h=rnd(allMyHorses());const rec=fdMake(lv);const ids=rec.items.map(i=>i.id);
+ const extra=shuffle(Object.keys(FEEDS).filter(k=>ids.indexOf(k)<0)).slice(0,Math.max(1,6-ids.length));
+ fd={lv,h,rec,shelf:shuffle(ids.concat(extra)),got:{},water:{ml:0,cnt:{}},tool:'dl',miss:0,phase:'fill',mix:0,sw:1,prog:0,cw:0,ccw:0,ang:null,rot:0,down:false,timer:null};
+ ids.concat(extra).forEach(id=>fd.got[id]={ml:0,cnt:{}});
+ cleanup=()=>{if(fd&&fd.timer)clearInterval(fd.timer);fd=null;};
+ setHead('Rehujen laitto',carrotPill());
+ const me=fd;
+ $('screen').innerHTML='<div class="fdgame" id="fdroot"><div class="fdrec" id="fdrec"></div><div class="fdbox" id="fdbox"></div><div class="fdbar" id="fdbar"><i id="fdbari"></i></div><div class="expl" id="fdmsg"></div><div class="fdtools" id="fdtools"></div><div class="fdshelf" id="fdshelf"></div><div class="row" id="fdctl"></div></div>';
+ const root=document.getElementById('fdroot'),box=document.getElementById('fdbox');
+ root.onclick=e=>{if(fd!==me)return;const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tool){fd.tool=b.dataset.tool;sFlip();fdTools();}
+  else if(b.dataset.feed)fdAdd(b.dataset.feed);
+  else if(b.id==='fdreset')fdReset();
+  else if(b.id==='fdmeas')fdMeasures();
+  else if(b.id==='fdserve')fdServe();};
+ const ang=e=>{const r=box.getBoundingClientRect();const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height*130/190);return Math.hypot(dx,dy)<10?null:Math.atan2(dy,dx);};
+ box.addEventListener('pointerdown',e=>{if(fd!==me||fd.phase!=='stir')return;fd.down=true;fd.ang=ang(e);try{box.setPointerCapture(e.pointerId)}catch(_){}});
+ box.addEventListener('pointermove',e=>{if(fd!==me||fd.phase!=='stir'||!fd.down)return;const a=ang(e);if(a===null){fd.ang=null;return;}
+  if(fd.ang!==null){let d=a-fd.ang;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;if(d>0)fd.cw+=d;else fd.ccw-=d;}
+  fd.ang=a;fd.rot=a*180/Math.PI+90;const old=Math.floor(fd.prog*8);fd.prog=Math.min(1,Math.max(fd.cw,fd.ccw)/(4*Math.PI));fd.mix=fd.prog;
+  if(Math.floor(fd.prog*8)!==old)tone(170+fd.prog*140,.07,'triangle',.07);
+  fdBox();document.getElementById('fdbari').style.width=(fd.prog*100)+'%';
+  if(fd.prog>=1){fd.down=false;fdWait();}});
+ const up=()=>{if(fd===me){fd.down=false;fd.ang=null;}};
+ box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+ fdSay('Mittaa aineet ämpäriin reseptin mukaan. Valitse ensin mitta ja napauta sitten ainetta.');
+ fdUpd();
+}
+const fdSay=t=>{const m=document.getElementById('fdmsg');if(m)m.textContent=t;};
+function fdUpd(){fdRec();fdBox();fdTools();fdShelf();fdCtl();const b=document.getElementById('fdbar');if(b)b.style.display=fd&&(fd.phase==='stir'||fd.phase==='wait')?'block':'none';}
+function fdRec(){
+ const L=FD_LEVELS[fd.lv],el=document.getElementById('fdrec');if(!el)return;
+ const line=(ic,it,g,txt)=>{const done=g&&g.ml===it.ml,over=g&&g.ml>it.ml;return '<div class="fdline'+(done?' ok':over?' bad':'')+'" data-line="1">'+ic+'<b>'+fdAmt(it.ml)+'</b> '+txt+'<small>'+(g?(g.ml?fdCnt(g.cnt):'–'):'')+'</small>'+(done?' ✅':over?' ❌':'')+'</div>';};
+ el.innerHTML='<div class="fdhead">'+img(fd.h)+'<div><b>'+gen(fd.h)+' '+L.t+'</b><small>Tee rehu tämän reseptin mukaan</small></div></div>'+
+  fd.rec.items.map(it=>line(fdSack(FEEDS[it.id].c),it,fd.got[it.id],FEEDS[it.id].p)).join('')+
+  line('<span class="fdwi">💧</span>',{ml:fd.rec.water},fd.water.ml||fd.phase==='fill'?{ml:fd.water.ml,cnt:fd.water.cnt}:null,'lämmintä vettä')+
+  '<div class="fdline"><span class="fdwi">🥄</span><b>Sekoita</b> ja <span class="fdwi">⏳</span><b>anna turvota</b></div>';
+}
+function fdBox(){
+ const el=document.getElementById('fdbox');if(!el)return;
+ const parts=[];fd.rec.items.forEach(it=>{const g=fd.got[it.id];if(g.ml)parts.push([FEEDS[it.id].c,g.ml,0]);});if(fd.water.ml)parts.push([FD_WATER,fd.water.ml,1]);
+ let y=170,lay='';const top=72;
+ parts.forEach(([c,ml,w])=>{const h=Math.min(ml/FD_CAP*100*fd.sw,y-top);if(h<=0)return;lay+='<rect x="40" y="'+(y-h).toFixed(1)+'" width="120" height="'+h.toFixed(1)+'" fill="'+fdLerp(c,FD_MIX,fd.mix)+'"'+(w&&fd.mix<1?' opacity=".85"':'')+'/>';y-=h;});
+ if(y<170)lay+='<ellipse cx="100" cy="'+y.toFixed(1)+'" rx="56" ry="4" fill="#fff" opacity=".35"/>';
+ const spoon=fd.phase==='stir'?'<g transform="rotate('+fd.rot.toFixed(1)+' 100 130)"><rect x="96" y="38" width="9" height="92" rx="4" fill="#a8743a" stroke="#3a2a5c" stroke-width="2"/><ellipse cx="100.5" cy="44" rx="11" ry="15" fill="#c28a4a" stroke="#3a2a5c" stroke-width="2"/></g>':'';
+ el.innerHTML='<svg viewBox="0 0 200 190"><defs><clipPath id="fdclip"><path d="M48 66 L152 66 L141 170 L59 170 Z"/></clipPath></defs>'+
+  '<path d="M46 62 Q100 -8 154 62" fill="none" stroke="#7a7f8a" stroke-width="4" stroke-linecap="round"/>'+
+  '<path d="M46 62 L154 62 L142 172 Q100 182 58 172 Z" fill="#eef3f8"/><g clip-path="url(#fdclip)">'+lay+'</g>'+
+  '<path d="M46 62 L154 62 L142 172 Q100 182 58 172 Z" fill="none" stroke="#3a2a5c" stroke-width="4" stroke-linejoin="round"/>'+
+  '<path d="M50 96 L150 96 M53 128 L147 128" stroke="#ff7ab8" stroke-width="5" opacity=".55"/>'+
+  '<ellipse cx="100" cy="62" rx="54" ry="6" fill="none" stroke="#3a2a5c" stroke-width="3"/>'+spoon+'</svg>';
+}
+function fdTools(){
+ const el=document.getElementById('fdtools');if(!el)return;
+ el.style.display=fd.phase==='fill'?'grid':'none';
+ el.innerHTML=FD_TOOLS.map(t=>'<button class="fdtool'+(fd.tool===t.id?' sel':'')+'" data-tool="'+t.id+'">'+t.svg+t.n+'<small>'+t.u+'</small></button>').join('');
+}
+function fdShelf(){
+ const el=document.getElementById('fdshelf');if(!el)return;
+ el.style.display=fd.phase==='fill'?'grid':'none';
+ el.innerHTML=fd.shelf.map(id=>'<button class="fdsack" data-feed="'+id+'">'+fdSack(FEEDS[id].c)+FEEDS[id].n+'</button>').join('')+'<button class="fdsack" data-feed="water"><svg viewBox="0 0 40 44"><path d="M20 3 Q8 20 8 29 Q8 41 20 41 Q32 41 32 29 Q32 20 20 3 Z" fill="'+FD_WATER+'" stroke="#3a2a5c" stroke-width="2.2"/><path d="M14 30 Q14 36 19 37" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>Lämmin vesi</button>';
+}
+function fdCtl(){
+ const el=document.getElementById('fdctl');if(!el)return;
+ el.innerHTML=fd.phase==='fill'?'<button class="opt" id="fdreset">↩ Tyhjennä ämpäri</button><button class="opt" id="fdmeas">📏 Mitat</button>':fd.phase==='serve'?'<button class="big" id="fdserve">🐴 Vie hevoselle</button>':'';
+}
+function fdMeasures(){
+ showOverlay('<h2>📏 Mitat</h2><p style="line-height:1.7">1 ruokalusikka (rkl) = 3 teelusikkaa (tl)<br>1 desilitra (dl) = 20 teelusikkaa<br>1 litra (l) = 10 desilitraa<br><br>Voit mitata saman määrän eri mitoilla. Isolla mitalla se käy nopeammin!</p><button class="big" id="fdmok">Selvä!</button>','sub');
+ $('fdmok').onclick=hideOverlay;
+}
+function fdReset(){
+ if(!fd||fd.phase!=='fill')return;
+ Object.keys(fd.got).forEach(id=>fd.got[id]={ml:0,cnt:{}});fd.water={ml:0,cnt:{}};
+ sFlip();fdSay('Ämpäri on tyhjä. Aloita alusta reseptin mukaan.');fdUpd();
+}
+function fdAdd(id){
+ if(!fd||fd.phase!=='fill')return;
+ const T=FD_TOOLS.find(x=>x.id===fd.tool);let g,target,name;
+ const over=fd.rec.items.some(it=>fd.got[it.id].ml>it.ml)||fd.water.ml>fd.rec.water;
+ if(id==='water'){
+  if(over){sNope();fdSay('Ämpärissä on jo liikaa jotain. Paina Tyhjennä ämpäri ja aloita alusta.');return;}
+  if(fd.rec.items.some(it=>fd.got[it.id].ml!==it.ml)){fd.miss++;sNope();fdSay('💧 Vesi tulee viimeisenä! Mittaa ensin kaikki kuivat aineet.');return;}
+  g=fd.water;target=fd.rec.water;name='vettä';
+ }else{
+  const it=fd.rec.items.find(x=>x.id===id);
+  if(!it){fd.miss++;sNope();fdSay('🤔 Reseptissä ei ole ainesta "'+FEEDS[id].n.replace('\u00AD','')+'". Valitse jokin toinen.');return;}
+  g=fd.got[id];target=it.ml;name=FEEDS[id].p;
+ }
+ g.ml+=T.ml;g.cnt[T.id]=(g.cnt[T.id]||0)+1;
+ if(g.ml>target){if(!g.flag){g.flag=true;fd.miss++;}sNope();fdSay('❌ Liikaa! Ämpärissä on nyt ylimääräistä. Paina Tyhjennä ämpäri ja yritä uudelleen.');}
+ else if(g.ml===target){sMatch();fdSay('✅ Hyvä! Tämän verran '+name+' riittää.');}
+ else{tone(id==='water'?330:520,.07,'triangle');fdSay('➕ 1 '+T.u+' '+name);}
+ fdUpd();
+ if(fd.rec.items.every(it=>fd.got[it.id].ml===it.ml)&&fd.water.ml===fd.rec.water){const me=fd;fd.phase='lock';setTimeout(()=>{if(fd===me)fdStir();},800);}
+}
+function fdStir(){
+ fd.phase='stir';document.getElementById('fdbox').classList.add('big');fd.prog=0;fd.cw=fd.ccw=0;fd.rot=0;
+ fdSay('🥄 Sekoita! Pyöritä sormella ympyrää ämpärin päällä, kunnes palkki täyttyy.');
+ fdUpd();document.getElementById('fdbari').style.width='0%';
+}
+function fdWait(){
+ const me=fd;fd.phase='wait';document.getElementById('fdbox').classList.remove('big');fd.mix=1;fd.t=0;sMatch();
+ const pool=fd.rec.items.filter(it=>FEEDS[it.id].swell>0).map(it=>FEEDS[it.id]);
+ fdSay('⏳ Anna rehun turvota…');fdUpd();document.getElementById('fdbari').style.width='0%';
+ fd.timer=setInterval(()=>{
+  if(fd!==me||!document.getElementById('fdbox')){clearInterval(me.timer);return;}
+  fd.t+=100;const p=Math.min(1,fd.t/8000);fd.sw=1+.12*p;fdBox();document.getElementById('fdbari').style.width=(p*100)+'%';
+  if(pool.length&&fd.t%2600===0)fdSay('⏳ '+pool[Math.floor(fd.t/2600)%pool.length].n.replace('\u00AD','')+' turpoaa vedessä…');
+  if(p>=1){clearInterval(me.timer);me.timer=null;fd.phase='serve';sWin();fdSay('🎉 Rehu on valmista! Vie se hevoselle.');fdUpd();}
+ },100);
+}
+function fdServe(){
+ const me=fd;fd.phase='eat';
+ $('screen').innerHTML='<div class="fdgame"><div class="tackhorse" id="fdhh">'+img(fd.h)+'</div><div class="qtxt">'+fd.h.n+' syö rehua…</div></div>';
+ horseSound('nicker');let n=0;
+ const iv=setInterval(()=>{
+  const hh=document.getElementById('fdhh');if(fd!==me||!hh){clearInterval(iv);return;}
+  sNom();const f=document.createElement('div');f.className='fx';f.textContent=rnd(['😋','🌾','💖','✨']);f.style.left=(15+Math.random()*60)+'%';f.style.top='45%';hh.appendChild(f);setTimeout(()=>f.remove(),1000);
+  if(++n>=7){clearInterval(iv);fdEnd();}
+ },420);
+}
+function fdEnd(){
+ const stars=fd.miss===0?3:fd.miss<=2?2:1,gain=4+fd.lv*2+(stars===3?3:0),lv=fd.lv,h=fd.h;
+ const c=careOf(h);c.food=Math.min(100,c.food+40);
+ save.feeds=(save.feeds||0)+1;save.feedBest=save.feedBest||{};if((save.feedBest[lv]||0)<stars)save.feedBest[lv]=stars;
+ save.carrots+=gain;persist();setHead('Rehujen laitto',carrotPill());
+ const facts=shuffle(fd.rec.items.map(i=>FEEDS[i.id].fact)).slice(0,2);
+ const miss=fd.miss;
+ sWin();confetti();
+ showOverlay('<h2>Rehu maistui! 😋</h2><div class="prize">'+img(h)+'</div><div class="stars">'+starStr(stars)+'</div><p><b>'+h.n+'</b> söi kaiken.<br>'+(miss===0?'Ei yhtään virhettä!':'Virheitä: '+miss)+'<br>+'+gain+' 🥕</p>'+
+  '<div class="info" style="font-size:14px">💡 '+facts.join('<br>💡 ')+'</div><button class="big" id="fdagain">Uusi rehu</button><div class="row"><button class="opt" id="fdlv">📋 Tasot</button><button class="opt" id="tomenu">🏠 Valikko</button></div>','end');
+ $('fdagain').onclick=()=>fdStart(lv);$('fdlv').onclick=fdMenu;$('tomenu').onclick=home;
 }
 
 $('menuBtn').onclick=home;
