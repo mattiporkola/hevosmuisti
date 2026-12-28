@@ -134,7 +134,7 @@ h1{margin:0;font-size:clamp(18px,5vw,28px);color:#6a3fc2;text-shadow:0 2px 0 #ff
 .gstage{width:100%;max-width:620px;border-radius:18px;overflow:hidden;background:linear-gradient(#bfe6ff 0 70%,#8fd27e 70%);box-shadow:0 4px 12px #0003;position:relative}
 .ground{position:absolute;left:0;right:0;bottom:6%;height:6px;background:repeating-linear-gradient(90deg,#5a9e4a 0 30px,transparent 30px 60px)}
 .gait-walk .ground{animation:scroll 1.6s linear infinite}.gait-trot .ground{animation:scroll .8s linear infinite}.gait-canter .ground{animation:scroll .45s linear infinite}
-@keyframes scroll{to{background-position:-60px 0}}
+@keyframes scroll{to{background-position:60px 0}}
 .leg{transform-box:view-box}
 .gait-walk .leg,.gait-trot .leg,.gait-canter .leg{animation:swing var(--d) linear infinite}
 @keyframes swing{0%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}100%{transform:rotate(-16deg)}}
